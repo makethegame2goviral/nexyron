@@ -210,6 +210,40 @@ footer{padding:25px;text-align:center;color:#61718a;font-size:11px}
 button{box-shadow:0 2px 8px #0002}button:active{transform:translateY(1px)}
 .topbar{backdrop-filter:blur(16px);background:#0c1320ed}
 .brand span,.doc-brand span{ text-shadow:0 0 18px #20d99a55 }
+
+/* Original NEXI guide – responsive, touch-friendly and independent of page layout */
+.nexy-guide{position:fixed;right:max(14px,env(safe-area-inset-right));top:82px;z-index:80;font-family:inherit}
+.nexy-mascot{position:relative;width:60px;height:60px;padding:5px;border-radius:20px;border:1px solid #6be8c2;background:linear-gradient(145deg,#1d3850,#102237);box-shadow:0 8px 28px #0008,0 0 24px #20d99a26;display:grid;place-items:center;touch-action:manipulation}
+.nexy-mascot svg{width:48px;height:48px;filter:drop-shadow(0 3px 4px #0005)}
+.nexy-mascot:hover{transform:translateY(-2px);border-color:#b8ffe8;background:linear-gradient(145deg,#284a62,#142b40)}
+.nexy-mascot[aria-expanded="true"]{border-color:#f4c76b;box-shadow:0 0 0 3px #f4c76b26,0 8px 28px #0008}
+.nexy-pulse{position:absolute;right:4px;top:4px;width:9px;height:9px;border-radius:50%;background:#20d99a;border:2px solid #102237;box-shadow:0 0 10px #20d99a}
+.nexy-panel{position:absolute;right:0;top:70px;width:min(350px,calc(100vw - 28px));max-height:min(72vh,620px);overflow:auto;padding:15px;border:1px solid #35516b;border-radius:18px;background:linear-gradient(155deg,#15283d 0%,#0b1422 85%);box-shadow:0 22px 65px #000b,0 0 36px #20d99a13;overscroll-behavior:contain}
+.nexy-panel[hidden]{display:none}
+.nexy-panel-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:2px 2px 13px;border-bottom:1px solid #2a4057}
+.nexy-eyebrow{font-size:9px;letter-spacing:1.8px;color:#20d99a;font-weight:900;margin-bottom:4px}
+.nexy-panel-head strong{font-size:18px}
+.nexy-muted{font-size:11px;color:#9aabc2;margin-top:3px;line-height:1.4}
+.nexy-spark{font-size:26px;color:#f4c76b}
+.nexy-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:13px 0}
+.nexy-topics button{min-width:0;text-align:left;padding:10px 9px;border-radius:10px;background:#14243a;border-color:#2b435c;font-size:12px;min-height:42px;touch-action:manipulation}
+.nexy-topics button:hover,.nexy-topics button.selected{background:#1d3d4b;border-color:#20d99a;color:#eafff8}
+.nexy-answer{padding:12px;border:1px solid #304a61;background:#0d1b2b;border-radius:12px;font-size:12px;line-height:1.55;color:#dce8f8}
+.nexy-answer b{color:#8df9df;font-size:13px}
+.nexy-answer p{margin:6px 0 0;color:#b8c7d9}
+.nexy-answer .nexy-tip{display:block;margin-top:8px;color:#f4d58c}
+.nexy-panel-foot{padding:10px 2px 0;text-align:center;color:#71869f;font-size:10px}
+@media(max-width:760px){
+ .nexy-guide{top:auto;bottom:max(16px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right))}
+ .nexy-mascot{width:58px;height:58px;border-radius:19px}
+ .nexy-panel{top:auto;bottom:68px;max-height:min(68dvh,560px)}
+}
+@media(max-width:420px){
+ .nexy-panel{width:calc(100vw - 24px);right:-2px;padding:12px}
+ .nexy-topics{gap:6px}
+ .nexy-topics button{font-size:11px;padding:9px 7px;min-height:40px}
+}
+@media(hover:none){.nexy-mascot:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -811,6 +845,45 @@ button{box-shadow:0 2px 8px #0002}button:active{transform:translateY(1px)}
 </div>
 
 <div id="toast" role="status"></div>
+ 
+<!-- NEXY guide: original in-app helper, available on every simulator page -->
+<div id="nexyGuide" class="nexy-guide">
+ <button id="nexyMascot" class="nexy-mascot" type="button" aria-label="NEXI Hilfe öffnen" aria-expanded="false" title="NEXI – Hilfe">
+  <svg viewBox="0 0 64 64" aria-hidden="true">
+   <defs><linearGradient id="nexiShell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8ffe8"/><stop offset="1" stop-color="#20d99a"/></linearGradient></defs>
+   <path d="M17 23 12 13l14 5M47 23l5-10-14 5" fill="#65a7ff" stroke="#d7f6ff" stroke-width="2" stroke-linejoin="round"/>
+   <rect x="10" y="17" width="44" height="37" rx="15" fill="url(#nexiShell)" stroke="#e5fff7" stroke-width="2"/>
+   <rect x="16" y="24" width="32" height="20" rx="9" fill="#102238"/>
+   <ellipse cx="25" cy="33" rx="3" ry="4" fill="#8df9df"/><ellipse cx="39" cy="33" rx="3" ry="4" fill="#8df9df"/>
+   <path d="M26 39q6 5 12 0" fill="none" stroke="#8df9df" stroke-width="2" stroke-linecap="round"/>
+   <path d="M23 53v5m18-5v5" stroke="#d7f6ff" stroke-width="3" stroke-linecap="round"/>
+   <circle cx="32" cy="11" r="4" fill="#f4c76b" stroke="#fff1c6" stroke-width="1.5"/>
+  </svg>
+  <span class="nexy-pulse"></span>
+ </button>
+ <section id="nexyPanel" class="nexy-panel" hidden aria-label="NEXI Hilfe">
+  <div class="nexy-panel-head">
+   <div><div class="nexy-eyebrow">NEXYRON GUIDE</div><strong>Hey, ich bin NEXI!</strong><div class="nexy-muted">Tippe einen Bereich an – ich erkläre ihn dir.</div></div>
+   <span class="nexy-spark">✦</span>
+  </div>
+  <div id="nexyTopics" class="nexy-topics">
+   <button type="button" data-help="dashboard">▦ Trading</button>
+   <button type="button" data-help="markets">◈ Märkte</button>
+   <button type="button" data-help="portfolio">▤ Portfolio</button>
+   <button type="button" data-help="history">↻ Trade-Verlauf</button>
+   <button type="button" data-help="journal">✎ Journal</button>
+   <button type="button" data-help="learn">▣ Lernen</button>
+   <button type="button" data-help="leaderboard">🏆 Rangliste</button>
+   <button type="button" data-help="playtime">⏱ Spielzeit</button>
+   <button type="button" data-help="controls">⌁ Bedienung</button>
+  </div>
+  <div id="nexyAnswer" class="nexy-answer" aria-live="polite">
+   <b>Wobei brauchst du Hilfe?</b><p>Wähle oben einen Bereich. Du kannst NEXI jederzeit erneut antippen, um den Helfer auszublenden und normal weiterzuspielen.</p>
+  </div>
+  <div class="nexy-panel-foot">NEXI ist immer da, wenn du Fragen hast.</div>
+ </section>
+</div>
+
 
 <script>
 "use strict";
@@ -1791,6 +1864,46 @@ let nxPlaytime = 0;
 let nxLastTick = Date.now();
 let nxSaveTimer = null;
 const nxEl = id => document.getElementById(id);
+
+/* NEXI contextual help */
+(()=>{
+ const mascot=document.getElementById("nexyMascot");
+ const panel=document.getElementById("nexyPanel");
+ const answer=document.getElementById("nexyAnswer");
+ const topics=document.getElementById("nexyTopics");
+ if(!mascot||!panel||!answer||!topics)return;
+ const help={
+  dashboard:{title:"Trading-Dashboard",text:"Hier siehst du den simulierten Kurschart, dein Gesamtvermögen und deine Gewinne oder Verluste. Rechts kannst du das Simulationstempo ändern und virtuelle Käufe oder Verkäufe ausprobieren.",tip:"Tipp: Starte mit einem kleinen virtuellen Betrag. Es wird kein echtes Geld eingesetzt."},
+  markets:{title:"Märkte",text:"Hier findest du die verfügbaren Coins. Tippe einen Coin an, um ihn im Trading-Dashboard zu öffnen und seinen simulierten Kurs anzusehen.",tip:"Tipp: Vergleiche mehrere Coins, bevor du dich entscheidest."},
+  portfolio:{title:"Portfolio",text:"Dein Portfolio zeigt deine offenen virtuellen Positionen. Du siehst Menge, Einstiegspreis, aktuellen Wert und den offenen Gewinn oder Verlust.",tip:"Tipp: Ein angezeigter Gewinn ist erst einmal nur ein Wert innerhalb der Simulation."},
+  history:{title:"Trade-Verlauf",text:"Hier werden deine virtuellen Käufe und Verkäufe aufgelistet. Du kannst den Verlauf ansehen oder als CSV-Datei exportieren.",tip:"Tipp: Nutze den Verlauf, um deine Entscheidungen später nachzuvollziehen."},
+  journal:{title:"Trading-Journal",text:"Im Journal kannst du deine Ideen, Beobachtungen und Lernergebnisse notieren. So erkennst du mit der Zeit, welche Vorgehensweisen du besser verstehst.",tip:"Tipp: Schreibe auch auf, was du beim nächsten Mal anders machen möchtest."},
+  learn:{title:"Lernen",text:"Dieser Bereich erklärt grundlegende Begriffe wie Kerzen, Trendlinien, Risiko und gleitende Durchschnitte. Du kannst die Grundlagen direkt mit dem simulierten Chart ausprobieren.",tip:"Tipp: Öffne ein Thema und probiere es danach im Dashboard aus."},
+  leaderboard:{title:"Rangliste",text:"Hier gibt es zwei getrennte Bestenlisten: eine nach virtuellem Gesamtvermögen und eine nach gesamter gespeicherter Spielzeit. Die Plätze werden automatisch sortiert.",tip:"Tipp: Die Rangliste zeigt Spielstände aus NEXYRON – keine echten Gewinne."},
+  playtime:{title:"Spielzeit",text:"NEXYRON zählt die Zeit, in der du aktiv spielst, und speichert sie regelmäßig in deinem Profil. Die Rangliste zeigt die gesamte gespeicherte Spielzeit.",tip:"Tipp: Beim Verlassen oder Wechseln der Seite kann die Anzeige kurz brauchen, bis der nächste Speicherstand geladen ist."},
+  controls:{title:"Bedienung auf PC, iPad und iPhone",text:"Am PC kannst du mit Maus und Tastatur klicken und scrollen. Auf iPad und iPhone tippst du direkt auf Schaltflächen und Menüs. Die Oberfläche passt sich an kleinere Bildschirme an.",tip:"Tipp: Tippe NEXI oben rechts (auf Mobilgeräten unten rechts) erneut an, um die Hilfe auszublenden."}
+ };
+ function toggle(force){
+  const open=typeof force==="boolean"?force:panel.hidden;
+  panel.hidden=!open;
+  mascot.setAttribute("aria-expanded",String(open));
+  mascot.setAttribute("aria-label",open?"NEXI Hilfe schließen":"NEXI Hilfe öffnen");
+  mascot.title=open?"NEXI schließen":"NEXI – Hilfe";
+ }
+ mascot.addEventListener("click",()=>toggle());
+ topics.addEventListener("click",event=>{
+  const button=event.target.closest("button[data-help]");
+  if(!button)return;
+  const item=help[button.dataset.help];
+  if(!item)return;
+  topics.querySelectorAll("button").forEach(el=>el.classList.toggle("selected",el===button));
+  answer.innerHTML="<b>"+item.title+"</b><p>"+item.text+"</p><span class=\"nexy-tip\">"+item.tip+"</span>";
+  const page=button.dataset.help;
+  if(["dashboard","markets","portfolio","history","journal","learn","leaderboard"].includes(page)&&typeof setPage==="function")setPage(page);
+ });
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)toggle(false)});
+})();
+
 function nxAuthMessage(message, isError=true){nxEl("authError").textContent=message;nxEl("authError").style.color=isError?"#ff8293":"#20d99a";}
 function nxSetMode(register){
  nxRegisterMode=register;
