@@ -1976,10 +1976,12 @@ nxEl("authForm").addEventListener("submit",async e=>{
  nxEl("authSubmit").disabled=true;
  try{
   if(nxRegisterMode){
-   const {data,error}=await nxSupabase.auth.signUp({email,password,options:{data:{username}}});
+   const {data:created,error:createError}=await nxSupabase.functions.invoke("nx-register",{body:{username,password}});
+   if(createError)throw createError;
+   if(created?.error)throw new Error(created.error);
+   const {data,error}=await nxSupabase.auth.signInWithPassword({email,password});
    if(error)throw error;
-   if(data.session)await nxEnter(data.user);
-   else nxAuthMessage("Konto angelegt. Falls keine Anmeldung erfolgt, muss in Supabase die E-Mail-Bestätigung ausgeschaltet sein.",false);
+   await nxEnter(data.user);
   }else{
    const {data,error}=await nxSupabase.auth.signInWithPassword({email,password});
    if(error)throw error;
