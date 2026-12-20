@@ -244,6 +244,11 @@ button{box-shadow:0 2px 8px #0002}button:active{transform:translateY(1px)}
  .nexy-topics button{font-size:11px;padding:9px 7px;min-height:40px}
 }
 @media(hover:none){.nexy-mascot:hover{transform:none}}
+
+/* Keep language controls opposite NEXI on phones/tablets; respect iOS safe areas */
+#language-switcher{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:79;background:#101a2e;color:#fff;border:1px solid #3b82f6;border-radius:12px;padding:8px;font-family:inherit;box-shadow:0 6px 22px #0007}
+#language-select{width:auto;max-width:170px;background:#16233c;color:#fff;border:1px solid #3b82f6;border-radius:8px;padding:7px;min-height:40px}
+@media(max-width:760px){#language-switcher{left:max(10px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));padding:6px}#language-select{max-width:145px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -2143,8 +2148,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)nxLastTick
 
  
 <!-- Sprachauswahl: Deutsch, Englisch, Tadschikisch (kyrillisch), Tadschikisch (lateinisch) -->
-<div id="language-switcher" style="position:fixed;bottom:14px;right:14px;z-index:99999;background:#101a2e;color:#fff;border:1px solid #3b82f6;border-radius:12px;padding:8px;font-family:sans-serif">
-  <select id="language-select" style="background:#16233c;color:#fff;border:1px solid #3b82f6;border-radius:8px;padding:6px">
+<div id="language-switcher">
+  <select id="language-select" aria-label="Sprache auswählen">
     <option value="de">Deutsch</option>
     <option value="en">English</option>
     <option value="tg-cy">Тоҷикӣ (Кириллӣ)</option>
@@ -2236,26 +2241,32 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)nxLastTick
   const saved = localStorage.getItem("zynx-language") || "de";
   select.value = saved;
 
+  // Preserve source text so every language can be switched back cleanly.
+  const originalText = new WeakMap();
   function translate(language) {
-    const dictionary = translations[language];
-    if (!dictionary) return;
-
-    const walker = document.createTreeWalker(
-      document.body,
-      NodeFilter.SHOW_TEXT,
-      null
-    );
-
-    let node;
-
-    while ((node = walker.nextNode())) {
-      const original = node.textContent.trim();
-      const translation = dictionary[original];
-
-      if (translation) {
-        node.textContent = translation;
+    const dictionary = translations[language] || null;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        if (!parent || parent.closest("script,style,noscript,textarea,input,select,option")) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
       }
+    });
+    const nodes = [];
+    let node;
+    while ((node = walker.nextNode())) nodes.push(node);
+    for (const textNode of nodes) {
+      if (!originalText.has(textNode)) originalText.set(textNode, textNode.textContent);
+      const original = originalText.get(textNode);
+      if (language === "de" || !dictionary) {
+        textNode.textContent = original;
+        continue;
+      }
+      const trimmed = original.trim();
+      const translated = dictionary[trimmed];
+      textNode.textContent = translated ? original.replace(trimmed, translated) : original;
     }
+    document.documentElement.lang = language === "en" ? "en" : language.startsWith("tg") ? "tg" : "de";
   }
 
   select.addEventListener("change", () => {
@@ -2264,9 +2275,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)nxLastTick
     translate(language);
   });
 
-  if (saved !== "de") {
-    translate(saved);
-  }
+  if (saved !== "de") translate(saved);
 })();
 </script>
 </body>
