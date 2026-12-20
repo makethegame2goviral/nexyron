@@ -262,8 +262,9 @@ button{box-shadow:0 2px 8px #0002}button:active{transform:translateY(1px)}
    <label for="authPassword">Passwort</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Mindestens 8 Zeichen">
    <div class="auth-actions"><button type="submit" id="authSubmit">Anmelden</button><button type="button" id="authMode">Konto erstellen</button></div>
   </form>
+  <button type="button" id="guestPlayBtn" class="full">Als Gast spielen</button>
   <div id="authError" class="auth-error" role="status"></div>
-  <div class="small muted">Dein Passwort wird sicher von Supabase Auth verwaltet und nicht im Klartext gespeichert.</div>
+  <div class="small muted" id="authPrivacyNote">Dein Passwort wird sicher von Supabase Auth verwaltet und nicht im Klartext gespeichert.</div>
  </div>
 </div>
 
@@ -1047,7 +1048,7 @@ function startSimulation() {
   updateRunState();
 
   timer = setInterval(() => {
-    if (!running || !currentUser || document.hidden) return;
+    if (!running || (!currentUser && !nxGuestMode) || document.hidden) return;
 
     updateMarkets();
     renderAll();
@@ -1866,6 +1867,9 @@ startSimulation();
 "use strict";
 const nxSupabase = window.supabase.createClient("https://xbefkwirfijxglgoogrn.supabase.co","sb_publishable_3hsQ2uEpBBYOQ2rh44J2BQ_6mt9md6T");
 let nxRegisterMode = false;
+let nxGuestMode = false;
+const nxHost = location.hostname.toLowerCase();
+const nxIsCrazyGames = nxHost === "crazygames.com" || nxHost.endsWith(".crazygames.com") || new URLSearchParams(location.search).get("guest") === "1" || (document.referrer ? new URL(document.referrer).hostname.toLowerCase().endsWith("crazygames.com") : false);
 let nxPlaytime = 0;
 let nxLastTick = Date.now();
 let nxSaveTimer = null;
@@ -1925,11 +1929,29 @@ function nxSetMode(register){
 function nxState(){
  return {cash,realizedPL,selectedCoin,speed,timeframe,history,journal,positions,drawings,lastPrice};
 }
+function nxApplyState(st){
+ if(!st||typeof st!=="object")return;
+ if(Number.isFinite(st.cash))cash=st.cash;
+ if(Number.isFinite(st.realizedPL))realizedPL=st.realizedPL;
+ if(st.positions&&typeof st.positions==="object")COINS.forEach(c=>{if(st.positions[c.id])positions[c.id]=st.positions[c.id];});
+ if(st.lastPrice&&typeof st.lastPrice==="object")COINS.forEach(c=>{if(Number.isFinite(st.lastPrice[c.id]))lastPrice[c.id]=st.lastPrice[c.id];});
+ if(Array.isArray(st.history))history=st.history;
+ if(Array.isArray(st.journal))journal=st.journal;
+ if(Array.isArray(st.drawings))drawings=st.drawings;
+ if(COINS.some(c=>c.id===st.selectedCoin))selectedCoin=st.selectedCoin;
+ if(Number.isFinite(st.speed))speed=Math.max(1,Math.min(20,st.speed));
+ if(typeof st.timeframe==="string")timeframe=st.timeframe;
+}
 function nxTotalValue(){
  const holdings=COINS.reduce((sum,c)=>sum+(positions[c.id]?.qty||0)*(lastPrice[c.id]||c.price),0);
  return Math.max(0,Number(cash||0)+holdings);
 }
 async function nxSave(){
+ if(nxGuestMode){
+  try{localStorage.setItem("nexyron-guest-save",JSON.stringify({game_state:nxState(),total_play_seconds:nxPlaytime}));}
+  catch(error){console.warn("Gast-Spielstand konnte nicht lokal gespeichert werden:",error);}
+  return;
+ }
  if(!currentUser)return;
  const {error}=await nxSupabase.from("player_profiles").upsert({
   user_id:currentUser.id,username:currentUser.user_metadata?.username||nxEl("accountName").textContent,
@@ -1937,22 +1959,20 @@ async function nxSave(){
  },{onConflict:"user_id"});
  if(error) nxAuthMessage("Speichern fehlgeschlagen: "+error.message);
 }
+async function nxLoadGuest(){
+ try{
+  const saved=JSON.parse(localStorage.getItem("nexyron-guest-save")||"null");
+  if(saved){nxPlaytime=Number(saved.total_play_seconds||0);nxApplyState(saved.game_state||{});}
+ }catch(error){console.warn("Gast-Spielstand konnte nicht geladen werden:",error);}
+ renderAll();drawChart();
+}
 async function nxLoad(){
  const {data,error}=await nxSupabase.from("player_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
  if(error){nxAuthMessage("Spielstand konnte nicht geladen werden: "+error.message);throw error;}
  if(data){
   nxPlaytime=Number(data.total_play_seconds||0);
   const st=data.game_state||{};
-  if(Number.isFinite(st.cash))cash=st.cash;
-  if(Number.isFinite(st.realizedPL))realizedPL=st.realizedPL;
-  if(st.positions&&typeof st.positions==="object")COINS.forEach(c=>{if(st.positions[c.id])positions[c.id]=st.positions[c.id];});
-  if(st.lastPrice&&typeof st.lastPrice==="object")COINS.forEach(c=>{if(Number.isFinite(st.lastPrice[c.id]))lastPrice[c.id]=st.lastPrice[c.id];});
-  if(Array.isArray(st.history))history=st.history;
-  if(Array.isArray(st.journal))journal=st.journal;
-  if(Array.isArray(st.drawings))drawings=st.drawings;
-  if(COINS.some(c=>c.id===st.selectedCoin))selectedCoin=st.selectedCoin;
-  if(Number.isFinite(st.speed))speed=Math.max(1,Math.min(20,st.speed));
-  if(typeof st.timeframe==="string")timeframe=st.timeframe;
+  nxApplyState(st);
   renderAll();drawChart();
  } else {
   const username=currentUser.user_metadata?.username||nxEl("authUsername").value.trim();
@@ -2060,7 +2080,28 @@ nxEl("adminPlayers").addEventListener("click",event=>{
  const button=event.target.closest("button[data-admin-action]");
  if(button)nxAdminAction(button.dataset.adminAction,button.dataset.userId,button.dataset.userName||"Spieler");
 });
+async function nxEnterGuest(){
+ nxGuestMode=true;currentUser=null;nxPlaytime=0;nxLastTick=Date.now();
+ nxEl("accountName").textContent="Gastmodus";
+ nxEl("logoutBtn").textContent="Gast verlassen";
+ nxEl("adminNav").style.display="none";
+ const adminHelp=document.getElementById("nexyAdminHelp");if(adminHelp)adminHelp.hidden=true;
+ await nxLoadGuest();
+ nxEl("authOverlay").style.display="none";
+ nxLoadLeaderboards();
+ if(nxSaveTimer)clearInterval(nxSaveTimer);
+ nxSaveTimer=setInterval(async()=>{
+  const now=Date.now();
+  if(document.visibilityState==="visible"){
+   const wholeSeconds=Math.max(0,Math.floor((now-nxLastTick)/1000));
+   nxPlaytime+=wholeSeconds;nxLastTick+=wholeSeconds*1000;
+  }else nxLastTick=now;
+  await nxSave();
+  if(document.querySelector('[data-page="leaderboard"]').classList.contains("active"))nxLoadLeaderboards();
+ },10000);
+}
 async function nxEnter(user){
+ nxGuestMode=false;
  currentUser=user;
  nxEl("accountName").textContent=user.user_metadata?.username||user.email;
  const {data:profileCheck,error:profileCheckError}=await nxSupabase.from("player_profiles").select("is_banned").eq("user_id",user.id).maybeSingle();
@@ -2095,6 +2136,22 @@ async function nxEnter(user){
   if(document.querySelector('[data-page="leaderboard"]').classList.contains("active"))nxLoadLeaderboards();
   if(document.querySelector('[data-page="admin"]')?.classList.contains("active"))nxLoadAdminPlayers();
  },10000);
+}
+nxEl("guestPlayBtn").addEventListener("click",async()=>{
+ nxEl("guestPlayBtn").disabled=true;
+ try{await nxEnterGuest();}
+ catch(error){nxAuthMessage(error.message||"Gastmodus konnte nicht gestartet werden.");}
+ finally{nxEl("guestPlayBtn").disabled=false;}
+});
+if(nxIsCrazyGames){
+ nxEl("authTitle").textContent="Willkommen bei NEXYRON";
+ nxEl("authSubtitle").textContent="Spiele direkt und ohne Konto.";
+ nxEl("authForm").style.display="none";
+ nxEl("authPrivacyNote").style.display="none";
+ nxEl("authError").style.display="none";
+ nxEl("guestPlayBtn").textContent="Spiel starten";
+}else{
+ nxEl("guestPlayBtn").textContent="Als Gast spielen";
 }
 nxEl("authMode").addEventListener("click",()=>nxSetMode(!nxRegisterMode));
 nxEl("authForm").addEventListener("submit",async e=>{
@@ -2138,11 +2195,13 @@ nxEl("logoutBtn").addEventListener("click",async()=>{
  await nxSupabase.auth.signOut();
  currentUser=null;nxPlaytime=0;nxSetMode(false);nxEl("authOverlay").style.display="grid";
 });
-window.addEventListener("beforeunload",()=>{if(currentUser){nxPlaytime+=Math.max(0,Math.round((Date.now()-nxLastTick)/1000));nxSave();}});
+window.addEventListener("beforeunload",()=>{if(currentUser||nxGuestMode){nxPlaytime+=Math.max(0,Math.round((Date.now()-nxLastTick)/1000));nxSave();}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)nxLastTick=Date.now();});
 (async()=>{
  const {data:{session}}=await nxSupabase.auth.getSession();
- if(session)await nxEnter(session.user);else nxSetMode(true);
+ if(nxIsCrazyGames){await nxEnterGuest();}
+ else if(session)await nxEnter(session.user);
+ else nxSetMode(true);
 })();
 </script>
 
