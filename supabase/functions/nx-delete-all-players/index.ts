@@ -47,6 +47,16 @@ Deno.serve(async (req) => {
       return json({ error: "Administrator permission required" }, 403);
     }
 
+    const { data: callerProfile, error: callerProfileError } = await adminClient
+      .from("player_profiles")
+      .select("username")
+      .eq("user_id", authData.user.id)
+      .maybeSingle();
+    if (callerProfileError) return json({ error: "Could not verify admin username" }, 500);
+    if ((callerProfile?.username ?? "").trim().toLowerCase() !== "yusuf") {
+      return json({ error: "Only the Yusuf admin account may delete all other accounts" }, 403);
+    }
+
     // Collect the full user list before deleting; deleting during pagination can skip users.
     const users: Array<{ id: string }> = [];
     for (let page = 1; page <= 100; page++) {
