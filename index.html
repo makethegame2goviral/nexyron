@@ -2243,20 +2243,23 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)nxLastTick
   }
   function translateElement(el) {
     if (!el || el.nodeType !== 1 || el.matches("script,style,noscript") || el.closest("script,style,noscript")) return;
-    for (const attr of ["placeholder","title","aria-label"]) {
-      if (!el.hasAttribute(attr)) continue;
-      let state = attrOriginals.get(el);
-      if (!state) { state = {}; attrOriginals.set(el,state); }
-      const current = el.getAttribute(attr);
-      if (state[attr] === undefined || current !== state[attr+"Translated"]) state[attr] = current;
-      const source = state[attr];
-      const next = currentLanguage === "en" ? (translations[source] || source) : source;
-      el.setAttribute(attr,next); state[attr+"Translated"] = next;
-    }
-    if (el.tagName === "SELECT" && el.id !== "language-select") {
-      for (const option of el.options) {
-        const textNode = option.firstChild;
-        if (textNode && textNode.nodeType === 3) translateText(textNode);
+    const targets = [el, ...el.querySelectorAll("[placeholder],[title],[aria-label],select")];
+    for (const target of targets) {
+      for (const attr of ["placeholder","title","aria-label"]) {
+        if (!target.hasAttribute(attr)) continue;
+        let state = attrOriginals.get(target);
+        if (!state) { state = {}; attrOriginals.set(target,state); }
+        const current = target.getAttribute(attr);
+        if (state[attr] === undefined || current !== state[attr+"Translated"]) state[attr] = current;
+        const source = state[attr];
+        const next = currentLanguage === "en" ? (translations[source] || source) : source;
+        target.setAttribute(attr,next); state[attr+"Translated"] = next;
+      }
+      if (target.tagName === "SELECT" && target.id !== "language-select") {
+        for (const option of target.options) {
+          const textNode = option.firstChild;
+          if (textNode && textNode.nodeType === 3) translateText(textNode);
+        }
       }
     }
     const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{
