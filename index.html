@@ -874,6 +874,7 @@ button{box-shadow:0 2px 8px #0002}button:active{transform:translateY(1px)}
    <button type="button" data-help="journal">✎ Journal</button>
    <button type="button" data-help="learn">▣ Lernen</button>
    <button type="button" data-help="leaderboard">🏆 Rangliste</button>
+   <button type="button" data-help="admin" id="nexyAdminHelp" hidden>🛡 Admin</button>
    <button type="button" data-help="playtime">⏱ Spielzeit</button>
    <button type="button" data-help="controls">⌁ Bedienung</button>
   </div>
@@ -1880,6 +1881,7 @@ const nxEl = id => document.getElementById(id);
   journal:{title:"Trading-Journal",text:"Im Journal kannst du deine Ideen, Beobachtungen und Lernergebnisse notieren. So erkennst du mit der Zeit, welche Vorgehensweisen du besser verstehst.",tip:"Tipp: Schreibe auch auf, was du beim nächsten Mal anders machen möchtest."},
   learn:{title:"Lernen",text:"Dieser Bereich erklärt grundlegende Begriffe wie Kerzen, Trendlinien, Risiko und gleitende Durchschnitte. Du kannst die Grundlagen direkt mit dem simulierten Chart ausprobieren.",tip:"Tipp: Öffne ein Thema und probiere es danach im Dashboard aus."},
   leaderboard:{title:"Rangliste",text:"Hier gibt es zwei getrennte Bestenlisten: eine nach virtuellem Gesamtvermögen und eine nach gesamter gespeicherter Spielzeit. Die Plätze werden automatisch sortiert.",tip:"Tipp: Die Rangliste zeigt Spielstände aus NEXYRON – keine echten Gewinne."},
+  admin:{title:"Admin Center",text:"Im Admin Center kannst du Spielerprofile verwalten und den Status sowie virtuelle Spielstände einsehen. Admin-Aktionen sind nur für freigeschaltete Admin-Konten verfügbar.",tip:"Tipp: Änderungen betreffen nur die Simulation und nicht echtes Geld."},
   playtime:{title:"Spielzeit",text:"NEXYRON zählt die Zeit, in der du aktiv spielst, und speichert sie regelmäßig in deinem Profil. Die Rangliste zeigt die gesamte gespeicherte Spielzeit.",tip:"Tipp: Beim Verlassen oder Wechseln der Seite kann die Anzeige kurz brauchen, bis der nächste Speicherstand geladen ist."},
   controls:{title:"Bedienung auf PC, iPad und iPhone",text:"Am PC kannst du mit Maus und Tastatur klicken und scrollen. Auf iPad und iPhone tippst du direkt auf Schaltflächen und Menüs. Die Oberfläche passt sich an kleinere Bildschirme an.",tip:"Tipp: Tippe NEXI oben rechts (auf Mobilgeräten unten rechts) erneut an, um die Hilfe auszublenden."}
  };
@@ -2070,6 +2072,7 @@ async function nxEnter(user){
  if(roleError)throw roleError;
  const isAdmin=(roleRows||[]).some(row=>row.role==="admin");
  nxEl("adminNav").style.display=isAdmin?"block":"none";
+ const adminHelp=document.getElementById("nexyAdminHelp");if(adminHelp)adminHelp.hidden=!isAdmin;
  if(isAdmin)nxEl("adminCurrentName").textContent=user.user_metadata?.username||user.email;
  await nxLoad();
  nxEl("authOverlay").style.display="none";
