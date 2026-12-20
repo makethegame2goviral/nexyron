@@ -330,7 +330,7 @@ input,select,textarea{max-width:100%}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
-</style>
+.leader-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 18px}.leader-actions button{border:1px solid #2d4960;background:#122536;color:#e8f4ff;border-radius:9px;padding:10px 14px;cursor:pointer}.leader-actions button:hover{background:#19364c}.leader-actions button:focus-visible{outline:2px solid #62d6c5;outline-offset:2px}#adminResetAllPlaytime{border-color:#76533a;background:#38271c;color:#ffd9b5}#adminResetAllPlaytime:hover{background:#513521}#adminResetAllPlaytime:disabled{opacity:.6;cursor:wait}\n</style>
 </head>
 <body>
 <div id="authOverlay" class="auth-overlay">
@@ -672,7 +672,7 @@ input,select,textarea{max-width:100%}
 
   <main>
     <section class="page" id="page-leaderboard">
-      <h1>Rangliste</h1><div class="subtitle">Die besten Spieler von NEXYRON.</div>
+      <h1>Rangliste</h1><div class="subtitle">Die besten Spieler von NEXYRON.</div>\n      <div class="leader-actions"><button id="resetMyPlaytimeBtn" type="button">Meine Spielzeit zurücksetzen</button><span id="leaderboardResetInfo" class="small muted">Es wird nur die gespeicherte Spielzeit geändert.</span></div>
       <div class="leader-grid">
        <div class="card"><h2>🏆 Top Verdiener</h2><div class="small muted">Sortiert nach virtuellem Gesamtvermögen</div><table class="leader-table"><thead><tr><th>#</th><th>Spieler</th><th>Vermögen</th></tr></thead><tbody id="wealthLeaderboard"><tr><td colspan="3">Lade Rangliste …</td></tr></tbody></table></div>
        <div class="card"><h2>⏱️ Top Spielzeit</h2><div class="small muted">Wer insgesamt am längsten gespielt hat</div><table class="leader-table"><thead><tr><th>#</th><th>Spieler</th><th>Spielzeit</th></tr></thead><tbody id="timeLeaderboard"><tr><td colspan="3">Lade Rangliste …</td></tr></tbody></table></div>
@@ -690,7 +690,7 @@ input,select,textarea{max-width:100%}
       <div class="card">
         <div class="admin-toolbar">
           <input id="adminPlayerSearch" placeholder="Spielername suchen …" autocomplete="off">
-          <button id="adminRefresh" type="button">↻ Aktualisieren</button>
+          <button id="adminRefresh" type="button">↻ Aktualisieren</button>\n          <button id="adminResetAllPlaytime" type="button">Spielzeit-Rangliste für alle zurücksetzen</button>
         </div>
         <div class="admin-status" id="adminMessage">Spielerliste wird geladen …</div>
         <div class="table-wrap">
@@ -2065,6 +2065,34 @@ function nxFormatTime(seconds){
  const h=Math.floor(seconds/3600),m=Math.floor((seconds%3600)/60);
  return h+" Std. "+m+" Min.";
 }
+async function nxResetMyPlaytime(){
+ if(!confirm("Deine gespeicherte Spielzeit wirklich auf 0 setzen? Vermögen, Trades und Konto bleiben unverändert."))return;
+ if(nxGuestMode){
+  nxPlaytime=0;
+  try{const saved=JSON.parse(localStorage.getItem("nexyron-guest-save")||"{}");saved.total_play_seconds=0;localStorage.setItem("nexyron-guest-save",JSON.stringify(saved));}catch(error){}
+ }else{
+  if(!currentUser)return;
+  const {error}=await nxSupabase.from("player_profiles").update({total_play_seconds:0,updated_at:new Date().toISOString()}).eq("user_id",currentUser.id);
+  if(error){showToast("Spielzeit konnte nicht zurückgesetzt werden: "+error.message);return;}
+  nxPlaytime=0;
+ }
+ nxLastTick=Date.now();
+ showToast("Deine Spielzeit wurde auf 0 gesetzt.");
+ await nxLoadLeaderboards();
+}
+async function nxResetAllPlaytime(){
+ if(!currentUser||nxGuestMode)return;
+ const {data:roles,error:roleError}=await nxSupabase.from("user_roles").select("role").eq("user_id",currentUser.id);
+ if(roleError||!(roles||[]).some(row=>row.role==="admin")){showToast("Nur Admins dürfen die Spielzeit aller Spieler zurücksetzen.");return;}
+ if(!confirm("Spielzeit ALLER registrierten Spieler auf 0 setzen? Konten, Vermögen, Trades und andere Spielstände bleiben unverändert. Nicht rückgängig zu machen."))return;
+ const button=nxEl("adminResetAllPlaytime");button.disabled=true;
+ const {error}=await nxSupabase.from("player_profiles").update({total_play_seconds:0,updated_at:new Date().toISOString()}).gt("total_play_seconds",-1);
+ button.disabled=false;
+ if(error){showToast("Globale Zurücksetzung fehlgeschlagen: "+error.message);return;}
+ nxPlaytime=0;nxLastTick=Date.now();
+ showToast("Spielzeit-Rangliste aller Spieler wurde zurückgesetzt.");
+ await nxLoadLeaderboards();await nxLoadAdminPlayers();
+}
 async function nxLoadLeaderboards(){
  const {data,error}=await nxSupabase.rpc("nx_public_leaderboard");
  if(error){nxEl("wealthLeaderboard").innerHTML='<tr><td colspan="3">Rangliste nicht verfügbar</td></tr>';nxEl("timeLeaderboard").innerHTML='<tr><td colspan="3">Rangliste nicht verfügbar</td></tr>';console.warn("Rangliste konnte nicht geladen werden:",error.message);return;}
@@ -2155,7 +2183,7 @@ async function nxAdminAction(action,userId,userName){
   await nxLoadAdminPlayers();
  }
 }
-nxEl("adminRefresh").addEventListener("click",nxLoadAdminPlayers);
+nxEl("resetMyPlaytimeBtn").addEventListener("click",nxResetMyPlaytime);\nnxEl("adminResetAllPlaytime").addEventListener("click",nxResetAllPlaytime);\nnxEl("adminRefresh").addEventListener("click",nxLoadAdminPlayers);
 nxEl("adminPlayerSearch").addEventListener("input",nxLoadAdminPlayers);
 nxEl("adminPlayers").addEventListener("click",event=>{
  const button=event.target.closest("button[data-admin-action]");
