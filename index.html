@@ -1994,9 +1994,18 @@ nxEl("authForm").addEventListener("submit",async e=>{
    await nxEnter(data.user);
   }else{
    const {data,error}=await nxSupabase.auth.signInWithPassword({email,password});
-   if(error)throw error;
-   if((data.user.user_metadata?.username||"").toLowerCase()!==username.toLowerCase())throw new Error("Dieser Spielername gehört nicht zu diesem Konto.");
-   await nxEnter(data.user);
+   if(error){
+    const {data:legacy,error:legacyError}=await nxSupabase.functions.invoke("nx-login",{body:{username,password}});
+    if(legacyError)throw error;
+    if(legacy?.error)throw new Error(legacy.error);
+    if(!legacy?.session)throw error;
+    const {data:restored,error:sessionError}=await nxSupabase.auth.setSession({access_token:legacy.session.access_token,refresh_token:legacy.session.refresh_token});
+    if(sessionError)throw sessionError;
+    await nxEnter(restored.user);
+   }else{
+    if((data.user.user_metadata?.username||"").toLowerCase()!==username.toLowerCase())throw new Error("Dieser Spielername gehört nicht zu diesem Konto.");
+    await nxEnter(data.user);
+   }
   }
  }catch(err){nxAuthMessage(err.message||"Anmeldung fehlgeschlagen.");}
  finally{nxEl("authSubmit").disabled=false;}
