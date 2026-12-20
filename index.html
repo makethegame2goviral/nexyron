@@ -2193,7 +2193,7 @@ nxEl("logoutBtn").addEventListener("click",async()=>{
  await nxSave();
  if(nxSaveTimer)clearInterval(nxSaveTimer);
  await nxSupabase.auth.signOut();
- currentUser=null;nxPlaytime=0;nxSetMode(false);nxEl("authOverlay").style.display="grid";
+ currentUser=null;nxGuestMode=false;nxPlaytime=0;nxSetMode(false);nxEl("authOverlay").style.display="grid";
 });
 window.addEventListener("beforeunload",()=>{if(currentUser||nxGuestMode){nxPlaytime+=Math.max(0,Math.round((Date.now()-nxLastTick)/1000));nxSave();}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)nxLastTick=Date.now();});
