@@ -1,0 +1,19 @@
+{
+  "name": "NEXYRON — Trading Simulator",
+  "short_name": "NEXYRON",
+  "description": "Virtueller Trading- und Lernsimulator",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080d16",
+  "theme_color": "#080d16",
+  "icons": [
+    {
+      "src": "./nexyron-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
