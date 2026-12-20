@@ -1841,8 +1841,8 @@ async function nxLoadLeaderboards(){
  const {data,error}=await nxSupabase.rpc("nx_public_leaderboard");
  if(error){nxEl("wealthLeaderboard").innerHTML='<tr><td colspan="3">Rangliste nicht verfügbar</td></tr>';nxEl("timeLeaderboard").innerHTML='<tr><td colspan="3">Rangliste nicht verfügbar</td></tr>';console.warn("Rangliste konnte nicht geladen werden:",error.message);return;}
  const rows=data||[];
- const wealth=[...rows].sort((a,b)=>Number(b.total_value||0)-Number(a.total_value||0));
- const time=[...rows].sort((a,b)=>Number(b.total_play_seconds||0)-Number(a.total_play_seconds||0));
+ const wealth=[...rows].sort((a,b)=>Number(b.total_value||0)-Number(a.total_value||0)).slice(0,10);
+ const time=[...rows].sort((a,b)=>Number(b.total_play_seconds||0)-Number(a.total_play_seconds||0)).slice(0,10);
  nxEl("wealthLeaderboard").innerHTML=wealth.length?wealth.map((p,i)=>'<tr><td>'+(i+1)+'</td><td>'+nxEscape(p.username)+'</td><td>'+Number(p.total_value||0).toLocaleString("de-DE",{style:"currency",currency:"EUR"})+'</td></tr>').join(""):'<tr><td colspan="3">Noch keine Spieler</td></tr>';
  nxEl("timeLeaderboard").innerHTML=time.length?time.map((p,i)=>'<tr><td>'+(i+1)+'</td><td>'+nxEscape(p.username)+'</td><td>'+nxFormatTime(Number(p.total_play_seconds||0))+'</td></tr>').join(""):'<tr><td colspan="3">Noch keine Spieler</td></tr>';
 }
