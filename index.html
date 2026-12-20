@@ -672,7 +672,8 @@ input,select,textarea{max-width:100%}
 
   <main>
     <section class="page" id="page-leaderboard">
-      <h1>Rangliste</h1><div class="subtitle">Die besten Spieler von NEXYRON.</div>\n      <div class="leader-actions"><button id="resetMyPlaytimeBtn" type="button">Meine Spielzeit zurücksetzen</button><span id="leaderboardResetInfo" class="small muted">Es wird nur die gespeicherte Spielzeit geändert.</span></div>
+      <h1>Rangliste</h1><div class="subtitle">Die besten Spieler von NEXYRON.</div>
+      <div class="leader-actions"><button id="resetMyPlaytimeBtn" type="button">Meine Spielzeit zurücksetzen</button><span id="leaderboardResetInfo" class="small muted">Es wird nur die gespeicherte Spielzeit geändert.</span></div>
       <div class="leader-grid">
        <div class="card"><h2>🏆 Top Verdiener</h2><div class="small muted">Sortiert nach virtuellem Gesamtvermögen</div><table class="leader-table"><thead><tr><th>#</th><th>Spieler</th><th>Vermögen</th></tr></thead><tbody id="wealthLeaderboard"><tr><td colspan="3">Lade Rangliste …</td></tr></tbody></table></div>
        <div class="card"><h2>⏱️ Top Spielzeit</h2><div class="small muted">Wer insgesamt am längsten gespielt hat</div><table class="leader-table"><thead><tr><th>#</th><th>Spieler</th><th>Spielzeit</th></tr></thead><tbody id="timeLeaderboard"><tr><td colspan="3">Lade Rangliste …</td></tr></tbody></table></div>
@@ -690,7 +691,8 @@ input,select,textarea{max-width:100%}
       <div class="card">
         <div class="admin-toolbar">
           <input id="adminPlayerSearch" placeholder="Spielername suchen …" autocomplete="off">
-          <button id="adminRefresh" type="button">↻ Aktualisieren</button>\n          <button id="adminResetAllPlaytime" type="button">Spielzeit-Rangliste für alle zurücksetzen</button>
+          <button id="adminRefresh" type="button">↻ Aktualisieren</button>
+          <button id="adminResetAllPlaytime" type="button">Spielzeit-Rangliste für alle zurücksetzen</button>
         </div>
         <div class="admin-status" id="adminMessage">Spielerliste wird geladen …</div>
         <div class="table-wrap">
@@ -2183,7 +2185,9 @@ async function nxAdminAction(action,userId,userName){
   await nxLoadAdminPlayers();
  }
 }
-nxEl("resetMyPlaytimeBtn").addEventListener("click",nxResetMyPlaytime);\nnxEl("adminResetAllPlaytime").addEventListener("click",nxResetAllPlaytime);\nnxEl("adminRefresh").addEventListener("click",nxLoadAdminPlayers);
+nxEl("resetMyPlaytimeBtn").addEventListener("click",nxResetMyPlaytime);
+nxEl("adminResetAllPlaytime").addEventListener("click",nxResetAllPlaytime);
+nxEl("adminRefresh").addEventListener("click",nxLoadAdminPlayers);
 nxEl("adminPlayerSearch").addEventListener("input",nxLoadAdminPlayers);
 nxEl("adminPlayers").addEventListener("click",event=>{
  const button=event.target.closest("button[data-admin-action]");
