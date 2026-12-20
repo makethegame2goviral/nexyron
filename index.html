@@ -693,6 +693,7 @@ input,select,textarea{max-width:100%}
           <input id="adminPlayerSearch" placeholder="Spielername suchen …" autocomplete="off">
           <button id="adminRefresh" type="button">↻ Aktualisieren</button>
           <button id="adminResetAllPlaytime" type="button">Spielzeit-Rangliste für alle zurücksetzen</button>
+          <button id="adminDeleteAllPlayers" type="button" class="admin-ban">Alle Spieler-Konten löschen (Yusuf bleibt)</button>
         </div>
         <div class="admin-status" id="adminMessage">Spielerliste wird geladen …</div>
         <div class="table-wrap">
@@ -2095,6 +2096,25 @@ async function nxResetAllPlaytime(){
  showToast("Spielzeit-Rangliste aller Spieler wurde zurückgesetzt.");
  await nxLoadLeaderboards();await nxLoadAdminPlayers();
 }
+async function nxDeleteAllPlayers(){
+ if(!currentUser||nxGuestMode)return;
+ const {data:roles,error:roleError}=await nxSupabase.from("user_roles").select("role").eq("user_id",currentUser.id);
+ if(roleError||!(roles||[]).some(row=>row.role==="admin")){showToast("Keine Admin-Berechtigung.");return;}
+ const first=confirm("ACHTUNG: Alle anderen registrierten Spieler-Konten samt Profilen werden dauerhaft gelöscht. Dein eigenes Admin-Konto bleibt erhalten. Diese Aktion ist NICHT rückgängig zu machen. Fortfahren?");
+ if(!first)return;
+ const typed=prompt('Zur Bestätigung bitte exakt DELETE ALL PLAYERS eingeben:');
+ if(typed!=="DELETE ALL PLAYERS"){showToast("Löschung abgebrochen.");return;}
+ const button=nxEl("adminDeleteAllPlayers");button.disabled=true;
+ try{
+  const {data,error}=await nxSupabase.functions.invoke("nx-delete-all-players",{body:{confirmation:"DELETE ALL PLAYERS"}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  showToast("Löschung abgeschlossen. Entfernte Konten: "+Number(data?.deleted_count||0)+". Dein Admin-Konto bleibt bestehen.");
+  await nxLoadAdminPlayers();await nxLoadLeaderboards();
+ }catch(error){
+  showToast("Konten konnten nicht vollständig gelöscht werden: "+(error.message||"Unbekannter Fehler"));
+ }finally{button.disabled=false;}
+}
 async function nxLoadLeaderboards(){
  const {data,error}=await nxSupabase.rpc("nx_public_leaderboard");
  if(error){nxEl("wealthLeaderboard").innerHTML='<tr><td colspan="3">Rangliste nicht verfügbar</td></tr>';nxEl("timeLeaderboard").innerHTML='<tr><td colspan="3">Rangliste nicht verfügbar</td></tr>';console.warn("Rangliste konnte nicht geladen werden:",error.message);return;}
@@ -2187,6 +2207,7 @@ async function nxAdminAction(action,userId,userName){
 }
 nxEl("resetMyPlaytimeBtn").addEventListener("click",nxResetMyPlaytime);
 nxEl("adminResetAllPlaytime").addEventListener("click",nxResetAllPlaytime);
+nxEl("adminDeleteAllPlayers").addEventListener("click",nxDeleteAllPlayers);
 nxEl("adminRefresh").addEventListener("click",nxLoadAdminPlayers);
 nxEl("adminPlayerSearch").addEventListener("input",nxLoadAdminPlayers);
 nxEl("adminPlayers").addEventListener("click",event=>{
