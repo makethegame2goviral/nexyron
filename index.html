@@ -256,6 +256,80 @@ button{box-shadow:0 2px 8px #0002}button:active{transform:translateY(1px)}
 #language-switcher{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:79;background:#101a2e;color:#fff;border:1px solid #3b82f6;border-radius:12px;padding:8px;font-family:inherit;box-shadow:0 6px 22px #0007}
 #language-select{width:auto;max-width:170px;background:#16233c;color:#fff;border:1px solid #3b82f6;border-radius:8px;padding:7px;min-height:40px}
 @media(max-width:760px){#language-switcher{left:max(10px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));padding:6px}#language-select{max-width:145px;font-size:12px}}
+
+/* Desktop and embedded-game layout improvements */
+html{min-width:320px;min-height:100%;background:var(--bg);scroll-behavior:smooth}
+body{min-width:320px;min-height:100vh;overflow-x:hidden}
+button,input,select,textarea{min-width:0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.topbar{min-width:0;min-height:65px}
+.layout{grid-template-columns:clamp(190px,16vw,240px) minmax(0,1fr);align-items:stretch}
+.sidebar{position:sticky;top:65px;align-self:start;height:calc(100vh - 65px);min-height:420px;overflow-y:auto;overscroll-behavior:contain}
+main{max-width:1900px;padding:clamp(18px,2vw,32px);min-width:0}
+.page{min-width:0}
+.trade-layout{grid-template-columns:minmax(0,1fr) minmax(270px,310px);gap:18px;align-items:start}
+.side-panel{min-width:0}
+.canvas-wrap{height:clamp(380px,42vw,560px);min-height:340px}
+.chart-head{padding:clamp(14px,1.3vw,20px)}
+.toolbar{row-gap:8px}
+.toolbar button{min-height:36px}
+.stats{gap:16px}
+.card{min-width:0}
+.table-wrap{max-width:100%;overscroll-behavior-x:contain}
+input,select,textarea{max-width:100%}
+#language-switcher{bottom:14px}
+.nexy-guide{top:82px}
+@media(min-width:1500px){
+  .trade-layout{grid-template-columns:minmax(0,1fr) 320px;gap:20px}
+  .canvas-wrap{height:560px}
+  .coin-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:761px) and (max-width:1180px){
+  .layout{grid-template-columns:190px minmax(0,1fr)}
+  main{padding:18px}
+  .trade-layout{grid-template-columns:minmax(0,1fr)}
+  .side-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+  .side-panel>.card{padding:14px}
+  .canvas-wrap{height:clamp(360px,48vw,500px)}
+  .coin-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .toolbar button{font-size:11px;padding:7px 8px}
+}
+@media(min-width:761px) and (max-width:900px){
+  .layout{grid-template-columns:160px minmax(0,1fr)}
+  .sidebar{padding:14px 8px}
+  main{padding:14px}
+  .side-panel{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .side-panel>.card:last-child{grid-column:1/-1}
+  .topbar{padding:0 14px}
+  .account-chip{gap:5px}
+}
+@media(max-width:760px){
+  .sidebar{position:relative;top:auto;height:auto;min-height:0}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .side-panel{display:flex}
+  .canvas-wrap{height:clamp(300px,72vw,420px)}
+  .topbar{position:sticky;top:0;z-index:100;min-height:58px;height:auto;flex-wrap:wrap;gap:7px;padding:9px 12px}
+  .account-chip button{min-height:36px}
+  main{padding:12px}
+  .toolbar{gap:5px}
+  .toolbar button{min-height:38px}
+  .chart-footer span{max-width:100%}
+  .sidebar .nav{flex:0 0 auto}
+}
+@media(max-width:420px){
+  .topbar{gap:6px}
+  .brand{font-size:17px}
+  .account-chip{font-size:10px}
+  .account-chip button{padding:6px}
+  .canvas-wrap{height:300px;min-height:280px}
+  .chart-head{padding:12px}
+  .coin-name{font-size:17px}
+  .coin-price{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 <body>
