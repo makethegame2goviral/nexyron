@@ -1347,7 +1347,7 @@ function drawChart() {
 
   const step = chartWidth / visible.length;
   const candleWidth = Math.max(2, Math.min(12, step * 0.65));
-  chartView = { visible, step, y, start };
+  chartView = { visible, step, y, start, plotWidth: chartWidth, topPadding, chartHeight };
 
   ctx.strokeStyle = "#1e293b";
   ctx.lineWidth = 1;
@@ -1461,6 +1461,11 @@ function drawingScreenPoint(point) {
 }
 
 function drawAnnotations() {
+  if (!chartView) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, chartView.topPadding, chartView.plotWidth, chartView.chartHeight);
+  ctx.clip();
   const renderPath = points => {
     if (!points || !points.length) return;
     let started = false;
@@ -1500,6 +1505,7 @@ function drawAnnotations() {
 
   drawings.forEach(renderDrawing);
   if (currentDrawing) renderDrawing(currentDrawing);
+  ctx.restore();
 }
 
 function showToast(message) {
