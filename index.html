@@ -1155,8 +1155,8 @@ const number = (value, digits = 6) =>
 
 const currentCoin = () => COINS.find(c => c.id === selectedCoin);
 
-function makeCandle(price) {
-  const volatility = COINS.find(coin => coin.id === selectedCoin)?.vol || 0.012;
+function makeCandle(price, coinId = selectedCoin) {
+  const volatility = COINS.find(coin => coin.id === coinId)?.vol || 0.012;
   const open = price;
   const change = (Math.random() - 0.49) * volatility;
   const close = Math.max(0.000001, open * (1 + change));
@@ -1182,7 +1182,7 @@ function initializeMarket() {
 
     let price = coin.price;
     for (let i = 0; i < MAX_CANDLES; i++) {
-      const c = makeCandle(price);
+      const c = makeCandle(price, coin.id);
       candles[coin.id].push(c);
       price = c.close;
     }
@@ -1961,7 +1961,10 @@ chart.addEventListener("pointermove", event => {
     const delta = x - previousX;
     chart.dataset.lastPointerX = String(x);
     const step = chartView?.step || 1;
-    candleOffset = Math.max(0, Math.min((candles[selectedCoin]?.length || 1) - 1, candleOffset + Math.round(delta / step)));
+    const totalDelta = Number(chart.dataset.panRemainder || 0) + delta;
+    const candleDelta = Math.trunc(totalDelta / step);
+    chart.dataset.panRemainder = String(totalDelta - candleDelta * step);
+    candleOffset = Math.max(0, Math.min((candles[selectedCoin]?.length || 1) - 1, candleOffset + candleDelta));
     chartSettingsByCoin[selectedCoin] = {zoom,candleOffset,timeframe};
     drawChart();
     return;
@@ -2213,6 +2216,8 @@ let nxRewardAdCooldownUntil=0;
 let nxRewardAdPending=false;
 let nxAdWasRunning=false;
 function nxState(){
+ drawingsByCoin[selectedCoin]=drawings;
+ chartSettingsByCoin[selectedCoin]={zoom,candleOffset,timeframe};
  return {cash,realizedPL,selectedCoin,speed,timeframe,zoom,candleOffset,chartSettingsByCoin,candles,history,journal,positions,drawings,drawingsByCoin,lastPrice,progress:nxProgress,doubleMoneyUntil:nxDoubleMoneyUntil};
 }
 function nxApplyState(st){
@@ -2228,6 +2233,7 @@ function nxApplyState(st){
  if(st.positions&&typeof st.positions==="object")COINS.forEach(c=>{if(st.positions[c.id])positions[c.id]=st.positions[c.id];});
  if(st.lastPrice&&typeof st.lastPrice==="object")COINS.forEach(c=>{if(Number.isFinite(st.lastPrice[c.id]))lastPrice[c.id]=st.lastPrice[c.id];});
  if(st.candles&&typeof st.candles==="object")COINS.forEach(c=>{if(Array.isArray(st.candles[c.id])&&st.candles[c.id].length>1)candles[c.id]=st.candles[c.id].slice(-MAX_CANDLES);});
+ candleSequence=Math.max(candleSequence,...COINS.flatMap(c=>(candles[c.id]||[]).map(k=>Number(k.sequence)||0)))+1;
  if(st.chartSettingsByCoin&&typeof st.chartSettingsByCoin==="object")chartSettingsByCoin=st.chartSettingsByCoin;
  if(Array.isArray(st.history))history=st.history;
  if(Array.isArray(st.journal))journal=st.journal;
