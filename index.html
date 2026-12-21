@@ -724,6 +724,25 @@ input,select,textarea{max-width:100%}
         <div class="mission-progress"><span id="missionDailyFill"></span></div>
         <div class="small muted" id="missionDailyReward">Belohnung: 75 XP</div>
       </div>
+      <div class="card mission-card" id="adRewardsCard" style="display:none">
+        <span class="doc-tag">FREIWILLIGE VIDEO-BONI</span>
+        <h2>Werbung ansehen – Bonus erhalten</h2>
+        <p class="muted small">Die Videos sind freiwillig. Du kannst jederzeit ohne Werbung weiterspielen. Belohnungen sind nur virtuelles Spielgeld.</p>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+          <div class="achievement">
+            <strong>💶 +1.000 € Spielgeld</strong>
+            <p>Sieh dir ein Video an und erhalte 1.000 € virtuelles Guthaben.</p>
+            <button type="button" id="adCashBtn" class="buy full">▶ Werbung ansehen · +1.000 €</button>
+          </div>
+          <div class="achievement">
+            <strong>⚡ 2× Gewinn für 10 Minuten</strong>
+            <p>Verdopple zusätzliche positive Trading-Gewinne aus Verkäufen für 10 Minuten.</p>
+            <button type="button" id="adBoostBtn" class="full" style="background:#3d315f;border-color:#a88bff">▶ Werbung ansehen · 2× Gewinn</button>
+            <div class="small muted" id="adBoostStatus" style="margin-top:8px">Noch nicht aktiviert</div>
+          </div>
+        </div>
+        <div class="small muted" id="adRewardStatus" style="margin-top:12px" aria-live="polite">Werbe-Boni sind optional und nur verfügbar, wenn CrazyGames ein Video bereitstellt.</div>
+      </div>
       <div class="card mission-card">
         <h2>Deine Erfolge</h2>
         <div id="missionAchievements" class="achievement-grid"></div>
@@ -1621,9 +1640,10 @@ function executeSell(all = false) {
   const proceeds = gross - fee;
   const costBasis = averageCost * qty;
   const pl = proceeds - costBasis;
+  const bonusProfit = Date.now()<nxDoubleMoneyUntil && pl>0 ? pl : 0;
 
-  cash += proceeds;
-  realizedPL += pl;
+  cash += proceeds + bonusProfit;
+  realizedPL += pl + bonusProfit;
 
   p.qty -= qty;
   p.cost -= costBasis;
@@ -1641,12 +1661,12 @@ function executeSell(all = false) {
     qty,
     price,
     fee,
-    pl
+    pl:pl+bonusProfit
   });
   if(typeof nxRegisterMissionTrade==="function")nxRegisterMissionTrade();
 
   renderAll();
-  showToast(`${selectedCoin} virtuell verkauft. Ergebnis: ${money(pl)}`);
+  showToast(`${selectedCoin} virtuell verkauft. Ergebnis: ${money(pl)}${bonusProfit>0?" · 2×-Bonus: +"+money(bonusProfit):""}`);
 }
 
 function renderPortfolio() {
@@ -2100,11 +2120,16 @@ function nxSetMode(register){
  nxEl("authPassword").placeholder=register?"Mindestens 8 Zeichen":"Dein Passwort";
  nxAuthMessage("");
 }
+let nxDoubleMoneyUntil=0;
+let nxRewardAdCooldownUntil=0;
+let nxRewardAdPending=false;
+let nxAdWasRunning=false;
 function nxState(){
- return {cash,realizedPL,selectedCoin,speed,timeframe,history,journal,positions,drawings,lastPrice,progress:nxProgress};
+ return {cash,realizedPL,selectedCoin,speed,timeframe,history,journal,positions,drawings,lastPrice,progress:nxProgress,doubleMoneyUntil:nxDoubleMoneyUntil};
 }
 function nxApplyState(st){
  if(!st||typeof st!=="object")return;
+ if(Number.isFinite(st.doubleMoneyUntil))nxDoubleMoneyUntil=Math.max(0,st.doubleMoneyUntil);
  if(st.progress&&typeof st.progress==="object"){
   const savedDaily=st.progress.dailyTrades&&typeof st.progress.dailyTrades==="object"?st.progress.dailyTrades:{};
   nxProgress={totalTrades:Math.max(0,Number(st.progress.totalTrades)||0),dailyTrades:savedDaily};
@@ -2254,7 +2279,63 @@ function nxRegisterMissionTrade(){
  const keep=new Set();for(let i=0;i<7;i++){const d=new Date(now);d.setDate(d.getDate()-i);keep.add(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"));}
  Object.keys(nxProgress.dailyTrades).forEach(key=>{if(!keep.has(key))delete nxProgress.dailyTrades[key];});
 }
+function nxRenderAdRewards(){
+ const card=nxEl("adRewardsCard");
+ if(!card)return;
+ card.style.display=nxIsCrazyGames?"block":"none";
+ const boost=nxEl("adBoostStatus");
+ if(boost){
+  const remaining=Math.max(0,nxDoubleMoneyUntil-Date.now());
+  boost.textContent=remaining>0?"2×-Gewinn aktiv · noch "+Math.ceil(remaining/60000)+" Min.":"Noch nicht aktiviert";
+ }
+ const status=nxEl("adRewardStatus");
+ const cashBtn=nxEl("adCashBtn"),boostBtn=nxEl("adBoostBtn");
+ const cooldown=Math.max(0,nxRewardAdCooldownUntil-Date.now());
+ const locked=nxRewardAdPending||cooldown>0||!nxCrazySdkReady;
+ [cashBtn,boostBtn].forEach(btn=>{if(btn){btn.disabled=locked;btn.textContent=nxRewardAdPending?"Werbung wird geladen …":cooldown>0?"Wieder verfügbar in "+Math.ceil(cooldown/1000)+" s":!nxCrazySdkReady?"CrazyGames-Werbung nicht verfügbar":btn.id==="adCashBtn"?"▶ Werbung ansehen · +1.000 €":"▶ Werbung ansehen · 2× Gewinn";}});
+ if(status){
+  status.textContent=nxRewardAdPending?"Werbung wird angefordert …":cooldown>0?"Nächster Werbe-Bonus in "+Math.ceil(cooldown/1000)+" Sekunden.":"Pro erfolgreichem Video gibt es genau eine Belohnung. Zwischen Videos gilt eine Pause von 3 Minuten.";
+ }
+}
+function nxRequestRewardAd(kind){
+ if(!nxIsCrazyGames||!nxCrazySdkReady||!window.CrazyGames?.SDK?.ad?.requestAd||nxRewardAdPending||Date.now()<nxRewardAdCooldownUntil)return;
+ nxRewardAdPending=true;
+ nxAdWasRunning=!!running;
+ nxRenderAdRewards();
+ let settled=false;
+ const finish=(success)=>{
+  if(settled)return;
+  settled=true;
+  nxRewardAdPending=false;
+  if(success){
+   nxRewardAdCooldownUntil=Date.now()+180000;
+   if(kind==="cash"){
+    cash+=1000;
+    showToast("Werbe-Bonus erhalten: +1.000 € virtuelles Spielgeld!");
+   }else{
+    nxDoubleMoneyUntil=Math.max(Date.now(),nxDoubleMoneyUntil)+600000;
+    showToast("2×-Gewinn aktiviert – 10 Minuten lang!");
+   }
+   renderAll();
+   nxSave();
+  }else{
+   const status=nxEl("adRewardStatus");
+   if(status)status.textContent="Kein Video verfügbar oder Werbung fehlgeschlagen. Es wurde keine Belohnung vergeben. Versuch es später erneut.";
+  }
+  if(nxAdWasRunning){running=true;updateRunState();nxCrazyGameplayStart();}
+  nxAdWasRunning=false;
+  nxRenderAdRewards();
+ };
+ try{
+  window.CrazyGames.SDK.ad.requestAd("rewarded",{
+   adStarted:()=>{running=false;updateRunState();nxCrazyGameplayStop();},
+   adFinished:()=>finish(true),
+   adError:(error,errorData)=>{console.warn("CrazyGames Rewarded Ad fehlgeschlagen:",error,errorData);finish(false);}
+  });
+ }catch(error){console.warn("Rewarded Ad konnte nicht angefordert werden:",error);finish(false);}
+}
 function nxRenderMissions(){
+ nxRenderAdRewards();
  const totalTrades=Math.max(Number(nxProgress.totalTrades||0),Array.isArray(history)?history.length:0);
  const today=new Date();today.setHours(0,0,0,0);
  const dayKey=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
@@ -2418,6 +2499,9 @@ async function nxEnterGuest(){
   if(document.querySelector('[data-page="leaderboard"]').classList.contains("active"))nxLoadLeaderboards();
  },10000);
 }
+if(nxEl("adCashBtn"))nxEl("adCashBtn").addEventListener("click",()=>nxRequestRewardAd("cash"));
+if(nxEl("adBoostBtn"))nxEl("adBoostBtn").addEventListener("click",()=>nxRequestRewardAd("boost"));
+setInterval(()=>{if(nxIsCrazyGames)nxRenderAdRewards();},1000);
 nxEl("nicknameForm").addEventListener("submit",async event=>{
  event.preventDefault();
  const name=String(nxEl("nicknameInput").value||"").trim().replace(/\s+/g," ");
@@ -2550,6 +2634,21 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)nxLastTick
   Object.assign(translations,{
     "Wie heißt du im Spiel?":"What is your in-game name?","Gib nur deinen Spielernamen ein. CrazyGames speichert deinen Namen und deinen Spielstand.":"Enter only your player name. CrazyGames saves your name and game progress.","Dein Spielername":"Your player name","Zum Beispiel Alex":"For example Alex","Spiel starten":"Start game","Position verkaufen":"Sell position",
     "🎯   Missionen":"🎯   Missions","Missionen & Erfolge":"Missions & Achievements","Erfülle tägliche Aufgaben, sammle XP und schalte Erfolge frei. Alle Fortschritte basieren auf virtuellen Trades.":"Complete daily tasks, earn XP and unlock achievements. All progress is based on virtual trades.","Trader-Level":"Trader level","Abgeschlossene Trades":"Completed trades","Virtuelle Käufe und Verkäufe":"Virtual buys and sells","Freigeschaltete Erfolge":"Achievements unlocked","Deine Meilensteine":"Your milestones","Tagesaufgabe":"Daily challenge","Erneuert sich jeden Tag":"Resets every day","TÄGLICHE HERAUSFORDERUNG":"DAILY CHALLENGE","Führe heute 3 virtuelle Trades aus":"Complete 3 virtual trades today","Kaufe oder verkaufe beliebige Coins. Die Aufgabe wird lokal nach deinem Kalendertag gezählt.":"Buy or sell any coin. Progress is counted locally by calendar day.","Belohnung: 75 XP":"Reward: 75 XP","Deine Erfolge":"Your achievements","Offen":"Open","Erledigt":"Completed","Erster Trade":"First trade","Schließe deinen ersten virtuellen Trade ab.":"Complete your first virtual trade.","Aktiver Trader":"Active trader","Führe insgesamt 10 virtuelle Trades aus.":"Complete 10 virtual trades in total.","Trader mit Erfahrung":"Experienced trader","Führe insgesamt 50 virtuelle Trades aus.":"Complete 50 virtual trades in total.","Gewinnziel":"Profit goal","Erreiche mindestens 100 € realisierten virtuellen Gewinn.":"Reach at least €100 in realized virtual profit.","Freigeschaltet":"Unlocked","Noch gesperrt":"Locked","Tagesaufgabe abgeschlossen · +75 XP":"Daily challenge completed · +75 XP","Online-Rangliste folgt mit CrazyGames-Konten.":"Online leaderboard will be available with CrazyGames accounts.","Missionen":"Missions","Missionen & Erfolge":"Missions & Achievements"
+  Object.assign(translations,{
+    "FREIWILLIGE VIDEO-BONI":"OPTIONAL VIDEO REWARDS",
+    "Werbung ansehen – Bonus erhalten":"Watch an ad – get a bonus",
+    "Die Videos sind freiwillig. Du kannst jederzeit ohne Werbung weiterspielen. Belohnungen sind nur virtuelles Spielgeld.":"Videos are optional. You can keep playing without ads. Rewards are virtual game money only.",
+    "+1.000 € Spielgeld":"+€1,000 virtual cash",
+    "Sieh dir ein Video an und erhalte 1.000 € virtuelles Guthaben.":"Watch a video and receive €1,000 in virtual cash.",
+    "⚡ 2× Gewinn für 10 Minuten":"⚡ 2× profit for 10 minutes",
+    "Verdopple zusätzliche positive Trading-Gewinne aus Verkäufen für 10 Minuten.":"Double additional positive trading profits from sales for 10 minutes.",
+    "Noch nicht aktiviert":"Not activated yet",
+    "Werbe-Boni sind optional und nur verfügbar, wenn CrazyGames ein Video bereitstellt.":"Ad rewards are optional and only available when CrazyGames has a video.",
+    "Werbung wird geladen …":"Loading ad …",
+    "CrazyGames-Werbung nicht verfügbar":"CrazyGames ads unavailable",
+    "Wieder verfügbar in ":"Available again in ",
+    "Pro erfolgreichem Video gibt es genau eine Belohnung. Zwischen Videos gilt eine Pause von 3 Minuten.":"Each successful video grants one reward. There is a 3-minute cooldown between videos.",
+    "Kein Video verfügbar oder Werbung fehlgeschlagen. Es wurde keine Belohnung vergeben. Versuch es später erneut.":"No video available or the ad failed. No reward was granted. Please try again later."
   });
   const select = document.getElementById("language-select");
   const saved = localStorage.getItem("nexyron-language") || "en";
