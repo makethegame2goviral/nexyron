@@ -2420,7 +2420,7 @@ async function nxEnterGuest(){
 }
 nxEl("nicknameForm").addEventListener("submit",async event=>{
  event.preventDefault();
- const name=String(nxEl("nicknameInput").value||"").trim().replace(/\\s+/g," ");
+ const name=String(nxEl("nicknameInput").value||"").trim().replace(/\s+/g," ");
  if(name.length<2||name.length>20){nxEl("nicknameError").textContent="Bitte gib einen Namen mit 2 bis 20 Zeichen ein.";return;}
  nxPlayerName=name;
  nxEl("accountName").textContent=name;
