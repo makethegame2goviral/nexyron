@@ -1124,6 +1124,7 @@ let candleOffset = 0;
 let alertPrice = null;
 let alertTriggered = false;
 let drawings = [];
+let drawingsByCoin = {};
 let currentDrawing = null;
 let candleSequence = 0;
 let chartView = null;
@@ -1592,6 +1593,10 @@ function renderCoinList() {
 }
 
 function selectCoin(id) {
+  if (id !== selectedCoin) {
+    drawingsByCoin[selectedCoin] = drawings;
+    drawings = Array.isArray(drawingsByCoin[id]) ? drawingsByCoin[id] : [];
+  }
   selectedCoin = id;
   alertPrice = null;
   alertTriggered = false;
@@ -2189,7 +2194,7 @@ let nxRewardAdCooldownUntil=0;
 let nxRewardAdPending=false;
 let nxAdWasRunning=false;
 function nxState(){
- return {cash,realizedPL,selectedCoin,speed,timeframe,history,journal,positions,drawings,lastPrice,progress:nxProgress,doubleMoneyUntil:nxDoubleMoneyUntil};
+ return {cash,realizedPL,selectedCoin,speed,timeframe,history,journal,positions,drawings,drawingsByCoin,lastPrice,progress:nxProgress,doubleMoneyUntil:nxDoubleMoneyUntil};
 }
 function nxApplyState(st){
  if(!st||typeof st!=="object")return;
@@ -2205,8 +2210,9 @@ function nxApplyState(st){
  if(st.lastPrice&&typeof st.lastPrice==="object")COINS.forEach(c=>{if(Number.isFinite(st.lastPrice[c.id]))lastPrice[c.id]=st.lastPrice[c.id];});
  if(Array.isArray(st.history))history=st.history;
  if(Array.isArray(st.journal))journal=st.journal;
+ if(st.drawingsByCoin&&typeof st.drawingsByCoin==="object")drawingsByCoin=st.drawingsByCoin;
  if(Array.isArray(st.drawings))drawings=st.drawings;
- if(COINS.some(c=>c.id===st.selectedCoin))selectedCoin=st.selectedCoin;
+ if(COINS.some(c=>c.id===st.selectedCoin)){selectedCoin=st.selectedCoin;if(Array.isArray(drawingsByCoin[selectedCoin]))drawings=drawingsByCoin[selectedCoin];else drawingsByCoin[selectedCoin]=drawings;}
  if(Number.isFinite(st.speed))speed=Math.max(1,Math.min(20,st.speed));
  if(typeof st.timeframe==="string")timeframe=st.timeframe;
 }
@@ -2625,6 +2631,8 @@ async function nxEnter(user){
  nxEl("authOverlay").style.display="none";
  nxLastTick=Date.now();
  nxLoadLeaderboards();
+ if(nxBanWatchTimer)clearInterval(nxBanWatchTimer);
+ nxBanWatchTimer=setInterval(nxCheckCurrentPlayerBan,4000);
  if(nxSaveTimer)clearInterval(nxSaveTimer);
  nxSaveTimer=setInterval(async()=>{
   const now=Date.now();
