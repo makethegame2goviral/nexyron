@@ -1121,6 +1121,7 @@ let activeTool = "cursor";
 let timeframe = "1m";
 let zoom = 1;
 let candleOffset = 0;
+let chartSettingsByCoin = {};
 let alertPrice = null;
 let alertTriggered = false;
 let drawings = [];
@@ -1155,7 +1156,7 @@ const number = (value, digits = 6) =>
 const currentCoin = () => COINS.find(c => c.id === selectedCoin);
 
 function makeCandle(price) {
-  const volatility = currentCoin().vol;
+  const volatility = COINS.find(coin => coin.id === selectedCoin)?.vol || 0.012;
   const open = price;
   const change = (Math.random() - 0.49) * volatility;
   const close = Math.max(0.000001, open * (1 + change));
@@ -1595,7 +1596,13 @@ function renderCoinList() {
 function selectCoin(id) {
   if (id !== selectedCoin) {
     drawingsByCoin[selectedCoin] = drawings;
+    chartSettingsByCoin[selectedCoin] = {zoom, candleOffset, timeframe};
     drawings = Array.isArray(drawingsByCoin[id]) ? drawingsByCoin[id] : [];
+    const nextView = chartSettingsByCoin[id] || {zoom:1,candleOffset:0,timeframe:"1m"};
+    zoom = Math.max(0.5,Math.min(4,Number(nextView.zoom)||1));
+    candleOffset = Math.max(0,Number(nextView.candleOffset)||0);
+    timeframe = nextView.timeframe || "1m";
+    $("timeframes").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.tf===timeframe));
   }
   selectedCoin = id;
   alertPrice = null;
@@ -1846,6 +1853,7 @@ $("setAlert").addEventListener("click", () => {
 $("timeframes").querySelectorAll("button").forEach(button => {
   button.addEventListener("click", () => {
     timeframe = button.dataset.tf;
+    chartSettingsByCoin[selectedCoin] = {zoom,candleOffset,timeframe};
     $("timeframes").querySelectorAll("button").forEach(b => b.classList.remove("active"));
     button.classList.add("active");
     drawChart();
@@ -1862,17 +1870,20 @@ $("drawingTools").querySelectorAll("[data-tool]").forEach(button => {
 
 $("zoomIn").addEventListener("click", () => {
   zoom = Math.min(4, zoom * 1.25);
+  chartSettingsByCoin[selectedCoin] = {zoom,candleOffset,timeframe};
   drawChart();
 });
 
 $("zoomOut").addEventListener("click", () => {
   zoom = Math.max(0.5, zoom / 1.25);
+  chartSettingsByCoin[selectedCoin] = {zoom,candleOffset,timeframe};
   drawChart();
 });
 
 $("resetZoom").addEventListener("click", () => {
   zoom = 1;
   candleOffset = 0;
+  chartSettingsByCoin[selectedCoin] = {zoom,candleOffset,timeframe};
   drawChart();
 });
 
@@ -1908,6 +1919,8 @@ function chartDataPoint(point) {
 chart.addEventListener("pointerdown", event => {
   if (activeTool === "cursor") {
     mouseDown = true;
+    chart.setPointerCapture(event.pointerId);
+    chart.dataset.lastPointerX = String(canvasPoint(event).x);
     return;
   }
 
@@ -1943,7 +1956,13 @@ chart.addEventListener("pointermove", event => {
   const point = canvasPoint(event);
 
   if (activeTool === "cursor") {
-    candleOffset = Math.max(0, candleOffset + (event.movementX > 0 ? 1 : -1));
+    const x = point.x;
+    const previousX = Number(chart.dataset.lastPointerX || x);
+    const delta = x - previousX;
+    chart.dataset.lastPointerX = String(x);
+    const step = chartView?.step || 1;
+    candleOffset = Math.max(0, Math.min((candles[selectedCoin]?.length || 1) - 1, candleOffset + Math.round(delta / step)));
+    chartSettingsByCoin[selectedCoin] = {zoom,candleOffset,timeframe};
     drawChart();
     return;
   }
@@ -2194,7 +2213,7 @@ let nxRewardAdCooldownUntil=0;
 let nxRewardAdPending=false;
 let nxAdWasRunning=false;
 function nxState(){
- return {cash,realizedPL,selectedCoin,speed,timeframe,history,journal,positions,drawings,drawingsByCoin,lastPrice,progress:nxProgress,doubleMoneyUntil:nxDoubleMoneyUntil};
+ return {cash,realizedPL,selectedCoin,speed,timeframe,zoom,candleOffset,chartSettingsByCoin,candles,history,journal,positions,drawings,drawingsByCoin,lastPrice,progress:nxProgress,doubleMoneyUntil:nxDoubleMoneyUntil};
 }
 function nxApplyState(st){
  if(!st||typeof st!=="object")return;
@@ -2208,6 +2227,8 @@ function nxApplyState(st){
  if(Number.isFinite(st.realizedPL))realizedPL=st.realizedPL;
  if(st.positions&&typeof st.positions==="object")COINS.forEach(c=>{if(st.positions[c.id])positions[c.id]=st.positions[c.id];});
  if(st.lastPrice&&typeof st.lastPrice==="object")COINS.forEach(c=>{if(Number.isFinite(st.lastPrice[c.id]))lastPrice[c.id]=st.lastPrice[c.id];});
+ if(st.candles&&typeof st.candles==="object")COINS.forEach(c=>{if(Array.isArray(st.candles[c.id])&&st.candles[c.id].length>1)candles[c.id]=st.candles[c.id].slice(-MAX_CANDLES);});
+ if(st.chartSettingsByCoin&&typeof st.chartSettingsByCoin==="object")chartSettingsByCoin=st.chartSettingsByCoin;
  if(Array.isArray(st.history))history=st.history;
  if(Array.isArray(st.journal))journal=st.journal;
  if(st.drawingsByCoin&&typeof st.drawingsByCoin==="object")drawingsByCoin=st.drawingsByCoin;
@@ -2215,6 +2236,9 @@ function nxApplyState(st){
  if(COINS.some(c=>c.id===st.selectedCoin)){selectedCoin=st.selectedCoin;if(Array.isArray(drawingsByCoin[selectedCoin]))drawings=drawingsByCoin[selectedCoin];else drawingsByCoin[selectedCoin]=drawings;}
  if(Number.isFinite(st.speed))speed=Math.max(1,Math.min(20,st.speed));
  if(typeof st.timeframe==="string")timeframe=st.timeframe;
+ if(Number.isFinite(st.zoom))zoom=Math.max(0.5,Math.min(4,st.zoom));
+ if(Number.isFinite(st.candleOffset))candleOffset=Math.max(0,st.candleOffset);
+ const savedChart=chartSettingsByCoin[selectedCoin];if(savedChart){zoom=Math.max(0.5,Math.min(4,Number(savedChart.zoom)||1));candleOffset=Math.max(0,Number(savedChart.candleOffset)||0);if(typeof savedChart.timeframe==="string")timeframe=savedChart.timeframe;}
 }
 function nxTotalValue(){
  const holdings=COINS.reduce((sum,c)=>sum+(positions[c.id]?.qty||0)*(lastPrice[c.id]||c.price),0);
