@@ -356,7 +356,30 @@ input,select,textarea{max-width:100%}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
-.leader-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 18px}.leader-actions button{border:1px solid #2d4960;background:#122536;color:#e8f4ff;border-radius:9px;padding:10px 14px;cursor:pointer}.leader-actions button:hover{background:#19364c}.leader-actions button:focus-visible{outline:2px solid #62d6c5;outline-offset:2px}#adminResetAllPlaytime{border-color:#76533a;background:#38271c;color:#ffd9b5}#adminResetAllPlaytime:hover{background:#513521}#adminResetAllPlaytime:disabled{opacity:.6;cursor:wait}\n</style>
+.leader-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 18px}.leader-actions button{border:1px solid #2d4960;background:#122536;color:#e8f4ff;border-radius:9px;padding:10px 14px;cursor:pointer}.leader-actions button:hover{background:#19364c}.leader-actions button:focus-visible{outline:2px solid #62d6c5;outline-offset:2px}#adminResetAllPlaytime{border-color:#76533a;background:#38271c;color:#ffd9b5}#adminResetAllPlaytime:hover{background:#513521}#adminResetAllPlaytime:disabled{opacity:.6;cursor:wait}\n
+/* Targeted fixes: portrait navigation and consistent viewport sizing */
+@media screen and (orientation:portrait) and (max-width:1180px){
+  .layout{display:flex;flex-direction:column;min-height:calc(100dvh - 65px)}
+  .sidebar{
+    position:relative;top:auto;align-self:stretch;width:100%;
+    height:auto;min-height:0;max-height:none;overflow:visible;
+    display:flex;flex-direction:column;align-items:stretch;gap:5px;
+    padding:10px;border-right:0;border-bottom:1px solid var(--line);
+  }
+  .sidebar .nav-label{display:block;padding:5px 8px 3px}
+  .sidebar .side-card{display:none}
+  .sidebar .nav{display:block;width:100%;min-height:44px;margin:0;padding:11px 14px;text-align:left;white-space:normal}
+  main{width:100%;min-width:0;padding:14px}
+}
+html,body{min-height:100%;height:auto}
+@supports (height:100dvh){
+  body{min-height:100dvh}
+  .layout{min-height:calc(100dvh - 65px)}
+  @media screen and (orientation:landscape) and (min-width:761px){
+    .sidebar{height:calc(100dvh - 65px)}
+  }
+}
+</style>
 </head>
 <body>
 <div id="authOverlay" class="auth-overlay">
@@ -682,6 +705,14 @@ input,select,textarea{max-width:100%}
   </div>
  </div>
  </div>
+ <script>
+  try {
+    if (localStorage.getItem("nexyron-tutorial-seen") === "1") {
+      const tutorial = document.getElementById("documentation");
+      if (tutorial) tutorial.style.display = "none";
+    }
+  } catch (error) {}
+ </script>
  <header class="topbar">
   <div class="brand">NEXY<span>RON</span></div>
   <div class="status"><i class="dot"></i> SIMULATION AKTIV</div>
@@ -1190,6 +1221,7 @@ if (startButton) {
   startButton.addEventListener("click", () => {
     const documentation = $("documentation");
     if (documentation) documentation.style.display = "none";
+    try { localStorage.setItem("nexyron-tutorial-seen", "1"); } catch (error) {}
 
     document.body.style.overflow = "";
     setPage("dashboard");
