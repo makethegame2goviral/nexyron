@@ -187,7 +187,7 @@ footer{padding:25px;text-align:center;color:#61718a;font-size:11px}
 .auth-overlay{position:fixed;inset:0;z-index:100000;background:radial-gradient(ellipse at 50% 20%,#12304a 0%,#080d16 58%,#050810 100%);display:grid;place-items:center;padding:20px}
 .auth-card{width:min(430px,100%);background:linear-gradient(155deg,#15253a,#0d1523 72%);border:1px solid #36506e;border-radius:22px;padding:30px;box-shadow:0 0 0 1px #65a7ff12,0 28px 100px #000b,0 0 55px #20d99a16}
 .auth-card .brand{font-size:25px;letter-spacing:4px;text-shadow:0 0 24px #20d99a44}.auth-card h1{margin-top:22px}.auth-card input{padding:13px;border-radius:10px}.auth-card .auth-actions button{padding:12px;border-radius:10px}
-.leader-grid .card{background:linear-gradient(145deg,#142238,#0e1725);border-color:#304760;box-shadow:0 12px 32px #0003}.leader-table tbody tr:first-child td{color:#f4c76b;font-weight:800}.leader-table tbody tr:nth-child(2) td{color:#c6d3e2}.leader-table tbody tr:nth-child(3) td{color:#d99a70}.leader-table tbody tr:hover{background:#1b2c41}
+.mission-card{margin-bottom:14px}.mission-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.mission-heading h2{margin:5px 0}.mission-heading strong{font-size:24px;color:var(--green);white-space:nowrap}.mission-progress{height:12px;background:#263449;border-radius:20px;overflow:hidden;margin:12px 0}.mission-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#20d99a,#65a7ff);border-radius:20px;transition:width .2s}.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.achievement{padding:13px;border:1px solid var(--line);border-radius:10px;background:#0d1726}.achievement.unlocked{border-color:#267a61;background:#10251f}.achievement strong{display:block;margin-bottom:4px}.achievement p{margin:0;color:var(--muted);font-size:12px}.achievement .achievement-status{font-size:11px;color:var(--green);margin-top:8px}.mission-stats{margin-bottom:14px}@media(max-width:600px){.achievement-grid{grid-template-columns:1fr}.mission-heading{align-items:flex-start}}\n.leader-grid .card{background:linear-gradient(145deg,#142238,#0e1725);border-color:#304760;box-shadow:0 12px 32px #0003}.leader-table tbody tr:first-child td{color:#f4c76b;font-weight:800}.leader-table tbody tr:nth-child(2) td{color:#c6d3e2}.leader-table tbody tr:nth-child(3) td{color:#d99a70}.leader-table tbody tr:hover{background:#1b2c41}
 .auth-card h1{margin:0 0 8px;font-size:25px}.auth-card p{color:#9aabc2;margin:0 0 18px}
 .auth-card .auth-actions{display:flex;gap:9px;margin-top:16px}.auth-card .auth-actions button{flex:1}.auth-card .auth-actions button[type="submit"]{background:#126d53;border-color:#1b9b73;font-weight:800}.auth-card .auth-actions button[type="button"]{background:#22324a;border-color:#405775}
 .auth-error{color:#ff8293;min-height:20px;margin-top:12px;font-size:13px}
@@ -262,6 +262,32 @@ html{min-width:320px;min-height:100%;background:var(--bg);scroll-behavior:smooth
 body{min-width:320px;min-height:100vh;overflow-x:hidden}
 button,input,select,textarea{min-width:0}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.nickname-overlay{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;padding:22px;background:rgba(4,9,17,.96);backdrop-filter:blur(12px)}
+.nickname-card{width:min(440px,100%);padding:30px;border:1px solid #36506e;border-radius:22px;background:linear-gradient(155deg,#15253a,#0d1523 72%);box-shadow:0 28px 100px #000b}
+.nickname-card .brand{font-size:25px;letter-spacing:4px;margin-bottom:22px}.nickname-card h1{font-size:25px;margin:0 0 8px}.nickname-card p{color:#9aabc2;margin:0 0 18px}.nickname-card input{min-height:58px;font-size:19px}.nickname-start{width:100%;min-height:58px;margin-top:16px;background:#126d53;border-color:#1b9b73;font-size:18px;font-weight:900}.nickname-start:hover{background:#168363}
+/* iPad im Hochformat: Trading-Fokus und extra große Touch-Buttons */
+@media screen and (orientation:portrait) and (min-width:700px) and (max-width:1100px){
+ .layout{grid-template-columns:minmax(0,1fr)}
+ .sidebar{position:relative;top:auto;height:auto;min-height:0;display:flex;gap:7px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:9px}
+ .nav-label,.side-card{display:none}.nav{width:auto;white-space:nowrap;margin:0;padding:12px 15px;font-size:14px}
+ main{padding:16px}.trade-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+ .canvas-wrap{height:clamp(250px,34vh,360px);min-height:240px}
+ .side-panel{gap:0}.side-panel>.card:nth-child(1),.side-panel>.card:nth-child(3){display:none}
+ .side-panel>.card:nth-child(2){padding:24px;border:2px solid #35516b}
+ .side-panel>.card:nth-child(2) h2{font-size:22px}
+ .side-panel>.card:nth-child(2) .balance{font-size:30px}
+ .side-panel>.card:nth-child(2) label{font-size:16px}
+ .side-panel>.card:nth-child(2) #tradeAmount{min-height:58px;font-size:22px}
+ .side-panel>.card:nth-child(2) .two{grid-template-columns:1fr;gap:12px;margin-top:14px}
+ .side-panel>.card:nth-child(2) #buyBtn,.side-panel>.card:nth-child(2) #sellBtn,.side-panel>.card:nth-child(2) #sellAllBtn{width:100%;min-height:88px;margin:0;border-radius:16px;font-size:27px;font-weight:950;letter-spacing:.5px;box-shadow:0 8px 22px #0006;touch-action:manipulation}
+ .side-panel>.card:nth-child(2) #buyBtn{background:#087e5b;border:2px solid #22d69a;color:#fff}
+ .side-panel>.card:nth-child(2) #sellBtn{background:#a32342;border:2px solid #ff6077;color:#fff}
+ .side-panel>.card:nth-child(2) #sellAllBtn{margin-top:12px;background:#3d315f;border:2px solid #a88bff;color:#fff}
+ .side-panel>.card:nth-child(2) #positionInfo{font-size:15px;margin-top:16px!important}
+}
+@media screen and (orientation:portrait) and (min-width:700px) and (max-width:1100px) and (hover:none){
+ .side-panel>.card:nth-child(2) #buyBtn,.side-panel>.card:nth-child(2) #sellBtn,.side-panel>.card:nth-child(2) #sellAllBtn{min-height:96px;font-size:30px}
+}
 .topbar{min-width:0;min-height:65px}
 .layout{grid-template-columns:clamp(190px,16vw,240px) minmax(0,1fr);align-items:stretch}
 .sidebar{position:sticky;top:65px;align-self:start;height:calc(100vh - 65px);min-height:420px;overflow-y:auto;overscroll-behavior:contain}
@@ -347,6 +373,18 @@ input,select,textarea{max-width:100%}
   <div id="authError" class="auth-error" role="status"></div>
   <div class="small muted" id="authPrivacyNote">Dein Passwort wird sicher von Supabase Auth verwaltet und nicht im Klartext gespeichert.</div>
  </div>
+</div>
+
+<div id="nicknameOverlay" class="nickname-overlay" style="display:none">
+ <form id="nicknameForm" class="nickname-card">
+  <div class="brand">NEXY<span>RON</span></div>
+  <h1>Wie heißt du im Spiel?</h1>
+  <p>Gib nur deinen Spielernamen ein. CrazyGames speichert deinen Namen und deinen Spielstand.</p>
+  <label for="nicknameInput">Dein Spielername</label>
+  <input id="nicknameInput" type="text" minlength="2" maxlength="20" autocomplete="nickname" autocapitalize="words" required placeholder="Zum Beispiel Alex">
+  <button type="submit" class="nickname-start">Spiel starten</button>
+  <div id="nicknameError" class="auth-error" role="status"></div>
+ </form>
 </div>
 
 <!-- Dokumentation wird beim Öffnen zuerst angezeigt -->
@@ -660,6 +698,7 @@ input,select,textarea{max-width:100%}
     <button class="nav" data-page="history">↻ &nbsp; Trade-Verlauf</button>
     <button class="nav" data-page="journal">✎ &nbsp; Trading-Journal</button>
     <button class="nav" data-page="learn">▣ &nbsp; Lernen</button>
+    <button class="nav" data-page="missions">🎯 &nbsp; Missionen</button>
     <button class="nav" data-page="leaderboard">🏆 &nbsp; Rangliste</button>
     <button class="nav" data-page="admin" id="adminNav" style="display:none">🛡️ &nbsp; Admin</button>
 
@@ -671,6 +710,45 @@ input,select,textarea{max-width:100%}
   </aside>
 
   <main>
+    <section class="page" id="page-missions">
+      <h1>Missionen &amp; Erfolge</h1>
+      <div class="subtitle">Erfülle tägliche Aufgaben, sammle XP und schalte Erfolge frei. Alle Fortschritte basieren auf virtuellen Trades.</div>
+      <div class="grid stats mission-stats">
+        <div class="card"><div class="small muted">Trader-Level</div><div class="stat-value" id="missionLevel">Level 1</div><div class="small muted" id="missionXp">0 XP</div></div>
+        <div class="card"><div class="small muted">Abgeschlossene Trades</div><div class="stat-value" id="missionTradeCount">0</div><div class="small muted">Virtuelle Käufe und Verkäufe</div></div>
+        <div class="card"><div class="small muted">Freigeschaltete Erfolge</div><div class="stat-value" id="missionAchievementCount">0/4</div><div class="small muted">Deine Meilensteine</div></div>
+        <div class="card"><div class="small muted">Tagesaufgabe</div><div class="stat-value" id="missionDailyStatus">Offen</div><div class="small muted">Erneuert sich jeden Tag</div></div>
+      </div>
+      <div class="card mission-card">
+        <div class="mission-heading"><div><span class="doc-tag">TÄGLICHE HERAUSFORDERUNG</span><h2>Führe heute 3 virtuelle Trades aus</h2><p class="muted small">Kaufe oder verkaufe beliebige Coins. Die Aufgabe wird lokal nach deinem Kalendertag gezählt.</p></div><strong id="missionDailyProgress">0/3</strong></div>
+        <div class="mission-progress"><span id="missionDailyFill"></span></div>
+        <div class="small muted" id="missionDailyReward">Belohnung: 75 XP</div>
+      </div>
+      <div class="card mission-card" id="adRewardsCard" style="display:none">
+        <span class="doc-tag">FREIWILLIGE VIDEO-BONI</span>
+        <h2>Werbung ansehen – Bonus erhalten</h2>
+        <p class="muted small">Die Videos sind freiwillig. Du kannst jederzeit ohne Werbung weiterspielen. Belohnungen sind nur virtuelles Spielgeld.</p>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+          <div class="achievement">
+            <strong>💶 +1.000 € Spielgeld</strong>
+            <p>Sieh dir ein Video an und erhalte 1.000 € virtuelles Guthaben.</p>
+            <button type="button" id="adCashBtn" class="buy full">▶ Werbung ansehen · +1.000 €</button>
+          </div>
+          <div class="achievement">
+            <strong>⚡ 2× Gewinn für 10 Minuten</strong>
+            <p>Verdopple zusätzliche positive Trading-Gewinne aus Verkäufen für 10 Minuten.</p>
+            <button type="button" id="adBoostBtn" class="full" style="background:#3d315f;border-color:#a88bff">▶ Werbung ansehen · 2× Gewinn</button>
+            <div class="small muted" id="adBoostStatus" style="margin-top:8px">Noch nicht aktiviert</div>
+          </div>
+        </div>
+        <div class="small muted" id="adRewardStatus" style="margin-top:12px" aria-live="polite">Werbe-Boni sind optional und nur verfügbar, wenn CrazyGames ein Video bereitstellt.</div>
+      </div>
+      <div class="card mission-card">
+        <h2>Deine Erfolge</h2>
+        <div id="missionAchievements" class="achievement-grid"></div>
+      </div>
+    </section>
+
     <section class="page" id="page-leaderboard">
       <h1>Rangliste</h1><div class="subtitle">Die besten Spieler von NEXYRON.</div>
       <div class="leader-actions"><button id="resetMyPlaytimeBtn" type="button">Meine Spielzeit zurücksetzen</button><span id="leaderboardResetInfo" class="small muted">Es wird nur die gespeicherte Spielzeit geändert.</span></div>
@@ -816,7 +894,7 @@ input,select,textarea{max-width:100%}
               <button class="buy" id="buyBtn">Kaufen</button>
               <button class="sell" id="sellBtn">Verkaufen</button>
             </div>
-            <button id="sellAllBtn" class="full">Position komplett verkaufen</button>
+            <button id="sellAllBtn" class="full">Position verkaufen</button>
             <div class="small muted" id="positionInfo" style="margin-top:12px">Keine offene Position in diesem Coin.</div>
           </div>
 
@@ -1397,6 +1475,7 @@ function renderAll() {
   renderJournal();
   renderTradeInfo();
   renderChartHeader();
+  if(typeof nxRenderMissions==="function")nxRenderMissions();
 }
 
 function renderBalances() {
@@ -1522,6 +1601,7 @@ function executeBuy() {
 
   history.unshift({
     time: new Date().toLocaleString(document.documentElement.lang === "de" ? "de-DE" : "en-GB"),
+    timestamp: Date.now(),
     type: "Kauf",
     coin: selectedCoin,
     qty,
@@ -1529,6 +1609,7 @@ function executeBuy() {
     fee,
     pl: 0
   });
+  if(typeof nxRegisterMissionTrade==="function")nxRegisterMissionTrade();
 
   renderAll();
   showToast(`${selectedCoin} virtuell gekauft.`);
@@ -1559,9 +1640,10 @@ function executeSell(all = false) {
   const proceeds = gross - fee;
   const costBasis = averageCost * qty;
   const pl = proceeds - costBasis;
+  const bonusProfit = Date.now()<nxDoubleMoneyUntil && pl>0 ? pl : 0;
 
-  cash += proceeds;
-  realizedPL += pl;
+  cash += proceeds + bonusProfit;
+  realizedPL += pl + bonusProfit;
 
   p.qty -= qty;
   p.cost -= costBasis;
@@ -1572,17 +1654,19 @@ function executeSell(all = false) {
   }
 
   history.unshift({
-    time: new Date().toLocaleString("de-DE"),
+    time: new Date().toLocaleString(document.documentElement.lang === "de" ? "de-DE" : "en-GB"),
+    timestamp: Date.now(),
     type: "Verkauf",
     coin: selectedCoin,
     qty,
     price,
     fee,
-    pl
+    pl:pl+bonusProfit
   });
+  if(typeof nxRegisterMissionTrade==="function")nxRegisterMissionTrade();
 
   renderAll();
-  showToast(`${selectedCoin} virtuell verkauft. Ergebnis: ${money(pl)}`);
+  showToast(`${selectedCoin} virtuell verkauft. Ergebnis: ${money(pl)}${bonusProfit>0?" · 2×-Bonus: +"+money(bonusProfit):""}`);
 }
 
 function renderPortfolio() {
@@ -1685,6 +1769,8 @@ $("sellAllBtn").addEventListener("click", () => executeSell(true));
 $("pauseBtn").addEventListener("click", () => {
   running = !running;
   updateRunState();
+  if(running){if(typeof nxCrazyGameplayStart==="function")nxCrazyGameplayStart();}
+  else if(typeof nxCrazyGameplayStop==="function")nxCrazyGameplayStop();
 });
 
 $("speedSelect").addEventListener("change", event => {
@@ -1946,6 +2032,7 @@ resizeCanvas();
 startSimulation();
 </script>
 
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
@@ -1953,11 +2040,34 @@ const nxSupabase = window.supabase.createClient("https://xbefkwirfijxglgoogrn.su
 let nxRegisterMode = false;
 let nxGuestMode = false;
 const nxHost = location.hostname.toLowerCase();
-const nxIsCrazyGames = nxHost === "crazygames.com" || nxHost.endsWith(".crazygames.com") || new URLSearchParams(location.search).get("guest") === "1" || (document.referrer ? new URL(document.referrer).hostname.toLowerCase().endsWith("crazygames.com") : false);
+const nxReferrerHost = (()=>{try{return document.referrer?new URL(document.referrer).hostname.toLowerCase():"";}catch(error){return "";}})();
+const nxIsCrazyGames = nxHost === "crazygames.com" || nxHost.endsWith(".crazygames.com") || new URLSearchParams(location.search).get("guest") === "1" || new URLSearchParams(location.search).get("isCrazyGames") === "true" || nxReferrerHost === "crazygames.com" || nxReferrerHost.endsWith(".crazygames.com");
+let nxCrazySdkReady = false;
+async function nxInitCrazySdk(){
+ if(!nxIsCrazyGames||!window.CrazyGames?.SDK)return false;
+ try{await window.CrazyGames.SDK.init();nxCrazySdkReady=true;return true;}
+ catch(error){console.warn("CrazyGames SDK konnte nicht initialisiert werden:",error);return false;}
+}
+function nxCrazyGameplayStart(){
+ if(nxCrazySdkReady)try{window.CrazyGames.SDK.game.gameplayStart();}catch(error){console.warn("CrazyGames gameplayStart fehlgeschlagen:",error);}
+}
+function nxCrazyGameplayStop(){
+ if(nxCrazySdkReady)try{window.CrazyGames.SDK.game.gameplayStop();}catch(error){console.warn("CrazyGames gameplayStop fehlgeschlagen:",error);}
+}
 let nxPlaytime = 0;
+let nxPlayerName = "";
+let nxProgress = {totalTrades:0,dailyTrades:{}};
 let nxLastTick = Date.now();
 let nxSaveTimer = null;
 const nxEl = id => document.getElementById(id);
+function nxCrazyDataGet(key){
+ try{if(nxIsCrazyGames&&nxCrazySdkReady&&window.CrazyGames?.SDK?.data?.getItem)return window.CrazyGames.SDK.data.getItem(key);}catch(error){console.warn("CrazyGames-Daten konnten nicht gelesen werden; lokaler Fallback:",error);}
+ try{return localStorage.getItem(key);}catch(error){return null;}
+}
+function nxCrazyDataSet(key,value){
+ try{if(nxIsCrazyGames&&nxCrazySdkReady&&window.CrazyGames?.SDK?.data?.setItem){window.CrazyGames.SDK.data.setItem(key,value);return true;}}catch(error){console.warn("CrazyGames Data Module nicht verfügbar; lokaler Fallback:",error);}
+ try{localStorage.setItem(key,value);return false;}catch(error){console.warn("Lokales Speichern fehlgeschlagen:",error);return false;}
+}
 
 /* NEXI contextual help */
 (()=>{
@@ -2010,11 +2120,22 @@ function nxSetMode(register){
  nxEl("authPassword").placeholder=register?"Mindestens 8 Zeichen":"Dein Passwort";
  nxAuthMessage("");
 }
+const nxRewardAdsEnabled=false; // erst nach Freischaltung von CrazyGames Full Launch aktivieren
+let nxDoubleMoneyUntil=0;
+let nxRewardAdCooldownUntil=0;
+let nxRewardAdPending=false;
+let nxAdWasRunning=false;
 function nxState(){
- return {cash,realizedPL,selectedCoin,speed,timeframe,history,journal,positions,drawings,lastPrice};
+ return {cash,realizedPL,selectedCoin,speed,timeframe,history,journal,positions,drawings,lastPrice,progress:nxProgress,doubleMoneyUntil:nxDoubleMoneyUntil};
 }
 function nxApplyState(st){
  if(!st||typeof st!=="object")return;
+ if(Number.isFinite(st.doubleMoneyUntil))nxDoubleMoneyUntil=Math.max(0,st.doubleMoneyUntil);
+ if(st.progress&&typeof st.progress==="object"){
+  const savedDaily=st.progress.dailyTrades&&typeof st.progress.dailyTrades==="object"?st.progress.dailyTrades:{};
+  nxProgress={totalTrades:Math.max(0,Number(st.progress.totalTrades)||0),dailyTrades:savedDaily};
+ }
+ nxProgress.totalTrades=Math.max(nxProgress.totalTrades||0,Array.isArray(st.history)?st.history.length:0);
  if(Number.isFinite(st.cash))cash=st.cash;
  if(Number.isFinite(st.realizedPL))realizedPL=st.realizedPL;
  if(st.positions&&typeof st.positions==="object")COINS.forEach(c=>{if(st.positions[c.id])positions[c.id]=st.positions[c.id];});
@@ -2032,8 +2153,8 @@ function nxTotalValue(){
 }
 async function nxSave(){
  if(nxGuestMode){
-  try{localStorage.setItem("nexyron-guest-save",JSON.stringify({game_state:nxState(),total_play_seconds:nxPlaytime}));}
-  catch(error){console.warn("Gast-Spielstand konnte nicht lokal gespeichert werden:",error);}
+  try{nxCrazyDataSet("nexyron-guest-save",JSON.stringify({player_name:nxPlayerName,game_state:nxState(),total_play_seconds:nxPlaytime}));}
+  catch(error){console.warn("Gast-Spielstand konnte nicht gespeichert werden:",error);}
   return;
  }
  if(!currentUser)return;
@@ -2045,8 +2166,10 @@ async function nxSave(){
 }
 async function nxLoadGuest(){
  try{
-  const saved=JSON.parse(localStorage.getItem("nexyron-guest-save")||"null");
-  if(saved){nxPlaytime=Number(saved.total_play_seconds||0);nxApplyState(saved.game_state||{});}
+  let raw=nxCrazyDataGet("nexyron-guest-save");
+  if(!raw&&nxIsCrazyGames){try{raw=localStorage.getItem("nexyron-guest-save");if(raw)nxCrazyDataSet("nexyron-guest-save",raw);}catch(error){}}
+  const saved=JSON.parse(raw||"null");
+  if(saved){nxPlayerName=String(saved.player_name||"").trim().slice(0,20);nxPlaytime=Number(saved.total_play_seconds||0);nxApplyState(saved.game_state||{});}
  }catch(error){console.warn("Gast-Spielstand konnte nicht geladen werden:",error);}
  renderAll();drawChart();
 }
@@ -2133,6 +2256,11 @@ async function nxBanAllPlayers(){
  finally{button.disabled=false;}
 }
 async function nxLoadLeaderboards(){
+ if(nxIsCrazyGames&&nxGuestMode){
+  nxEl("wealthLeaderboard").innerHTML='<tr><td colspan="3">Online-Rangliste folgt mit CrazyGames-Konten.</td></tr>';
+  nxEl("timeLeaderboard").innerHTML='<tr><td colspan="3">Online-Rangliste folgt mit CrazyGames-Konten.</td></tr>';
+  return;
+ }
  const {data,error}=await nxSupabase.rpc("nx_public_leaderboard");
  if(error){nxEl("wealthLeaderboard").innerHTML='<tr><td colspan="3">Rangliste nicht verfügbar</td></tr>';nxEl("timeLeaderboard").innerHTML='<tr><td colspan="3">Rangliste nicht verfügbar</td></tr>';console.warn("Rangliste konnte nicht geladen werden:",error.message);return;}
  const rows=data||[];
@@ -2142,6 +2270,102 @@ async function nxLoadLeaderboards(){
  nxEl("timeLeaderboard").innerHTML=time.length?time.map((p,i)=>'<tr><td>'+(i+1)+'</td><td>'+nxEscape(p.username)+'</td><td>'+nxFormatTime(Number(p.total_play_seconds||0))+'</td></tr>').join(""):'<tr><td colspan="3">Noch keine Spieler</td></tr>';
 }
 function nxEscape(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function nxRegisterMissionTrade(){
+ const now=new Date();
+ const dayKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+ nxProgress.totalTrades=Math.max(Number(nxProgress.totalTrades||0)+1,Array.isArray(history)?history.length:0);
+ nxProgress.dailyTrades=nxProgress.dailyTrades&&typeof nxProgress.dailyTrades==="object"?nxProgress.dailyTrades:{};
+ nxProgress.dailyTrades[dayKey]=Number(nxProgress.dailyTrades[dayKey]||0)+1;
+ const keep=new Set();for(let i=0;i<7;i++){const d=new Date(now);d.setDate(d.getDate()-i);keep.add(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"));}
+ Object.keys(nxProgress.dailyTrades).forEach(key=>{if(!keep.has(key))delete nxProgress.dailyTrades[key];});
+}
+function nxRenderAdRewards(){
+ const card=nxEl("adRewardsCard");
+ if(!card)return;
+ card.style.display=nxIsCrazyGames&&nxRewardAdsEnabled?"block":"none";
+ const boost=nxEl("adBoostStatus");
+ if(boost){
+  const remaining=Math.max(0,nxDoubleMoneyUntil-Date.now());
+  boost.textContent=remaining>0?"2×-Gewinn aktiv · noch "+Math.ceil(remaining/60000)+" Min.":"Noch nicht aktiviert";
+ }
+ const status=nxEl("adRewardStatus");
+ const cashBtn=nxEl("adCashBtn"),boostBtn=nxEl("adBoostBtn");
+ const cooldown=Math.max(0,nxRewardAdCooldownUntil-Date.now());
+ const locked=nxRewardAdPending||cooldown>0||!nxCrazySdkReady;
+ [cashBtn,boostBtn].forEach(btn=>{if(btn){btn.disabled=locked;btn.textContent=nxRewardAdPending?"Werbung wird geladen …":cooldown>0?"Wieder verfügbar in "+Math.ceil(cooldown/1000)+" s":!nxCrazySdkReady?"CrazyGames-Werbung nicht verfügbar":btn.id==="adCashBtn"?"▶ Werbung ansehen · +1.000 €":"▶ Werbung ansehen · 2× Gewinn";}});
+ if(status){
+  status.textContent=nxRewardAdPending?"Werbung wird angefordert …":cooldown>0?"Nächster Werbe-Bonus in "+Math.ceil(cooldown/1000)+" Sekunden.":"Pro erfolgreichem Video gibt es genau eine Belohnung. Zwischen Videos gilt eine Pause von 3 Minuten.";
+ }
+}
+function nxRequestRewardAd(kind){
+ if(!nxIsCrazyGames||!nxRewardAdsEnabled||!nxCrazySdkReady||!window.CrazyGames?.SDK?.ad?.requestAd||nxRewardAdPending||Date.now()<nxRewardAdCooldownUntil)return;
+ nxRewardAdPending=true;
+ nxAdWasRunning=!!running;
+ nxRenderAdRewards();
+ let settled=false;
+ const finish=(success)=>{
+  if(settled)return;
+  settled=true;
+  nxRewardAdPending=false;
+  if(success){
+   nxRewardAdCooldownUntil=Date.now()+180000;
+   if(kind==="cash"){
+    cash+=1000;
+    showToast("Werbe-Bonus erhalten: +1.000 € virtuelles Spielgeld!");
+   }else{
+    nxDoubleMoneyUntil=Math.max(Date.now(),nxDoubleMoneyUntil)+600000;
+    showToast("2×-Gewinn aktiviert – 10 Minuten lang!");
+   }
+   renderAll();
+   nxSave();
+  }else{
+   const status=nxEl("adRewardStatus");
+   if(status)status.textContent="Kein Video verfügbar oder Werbung fehlgeschlagen. Es wurde keine Belohnung vergeben. Versuch es später erneut.";
+  }
+  if(nxAdWasRunning){running=true;updateRunState();nxCrazyGameplayStart();}
+  nxAdWasRunning=false;
+  nxRenderAdRewards();
+ };
+ try{
+  window.CrazyGames.SDK.ad.requestAd("rewarded",{
+   adStarted:()=>{running=false;updateRunState();nxCrazyGameplayStop();},
+   adFinished:()=>finish(true),
+   adError:(error,errorData)=>{console.warn("CrazyGames Rewarded Ad fehlgeschlagen:",error,errorData);finish(false);}
+  });
+ }catch(error){console.warn("Rewarded Ad konnte nicht angefordert werden:",error);finish(false);}
+}
+function nxRenderMissions(){
+ nxRenderAdRewards();
+ const totalTrades=Math.max(Number(nxProgress.totalTrades||0),Array.isArray(history)?history.length:0);
+ const today=new Date();today.setHours(0,0,0,0);
+ const dayKey=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+ const legacyDaily=(history||[]).filter(item=>Number(item.timestamp||0)>=today.getTime()).length;
+ const dailyTrades=Math.max(Number(nxProgress.dailyTrades?.[dayKey]||0),legacyDaily);
+ const dailyDone=dailyTrades>=3;
+ const achievements=[
+  {title:"Erster Trade",description:"Schließe deinen ersten virtuellen Trade ab.",done:totalTrades>=1},
+  {title:"Aktiver Trader",description:"Führe insgesamt 10 virtuelle Trades aus.",done:totalTrades>=10},
+  {title:"Trader mit Erfahrung",description:"Führe insgesamt 50 virtuelle Trades aus.",done:totalTrades>=50},
+  {title:"Gewinnziel",description:"Erreiche mindestens 100 € realisierten virtuellen Gewinn.",done:Number(realizedPL)>=100}
+ ];
+ const unlocked=achievements.filter(item=>item.done).length;
+ const xp=totalTrades*25+unlocked*100+(dailyDone?75:0);
+ const level=Math.floor(xp/250)+1;
+ const xpIntoLevel=xp%250;
+ const set=(id,value)=>{const el=nxEl(id);if(el)el.textContent=value;};
+ set("missionLevel","Level "+level);
+ set("missionXp",xp+" XP · "+xpIntoLevel+"/250 bis Level "+(level+1));
+ set("missionTradeCount",String(totalTrades));
+ set("missionAchievementCount",unlocked+"/"+achievements.length);
+ set("missionDailyStatus",dailyDone?"Erledigt":"Offen");
+ set("missionDailyProgress",Math.min(dailyTrades,3)+"/3");
+ set("missionDailyReward",dailyDone?"Tagesaufgabe abgeschlossen · +75 XP":"Belohnung: 75 XP");
+ const fill=nxEl("missionDailyFill");if(fill)fill.style.width=Math.min(100,dailyTrades/3*100)+"%";
+ const grid=nxEl("missionAchievements");
+ if(grid)grid.innerHTML=achievements.map(item=>'<article class="achievement '+(item.done?"unlocked":"")+'"><strong>'+item.title+'</strong><p>'+item.description+'</p><div class="achievement-status">'+(item.done?"✓ Freigeschaltet":"Noch gesperrt")+'</div></article>').join("");
+}
+
 async function nxLoadAdminPlayers(){
  const message=nxEl("adminMessage"),body=nxEl("adminPlayers");
  if(!currentUser||nxEl("adminNav").style.display==="none")return;
@@ -2168,9 +2392,9 @@ async function nxLoadAdminPlayers(){
    '<td>'+nxFormatTime(Number(p.total_play_seconds||0))+'</td>'+
    '<td><div class="admin-actions">'+
    '<button type="button" data-admin-action="open-player" data-user-id="'+nxEscape(p.user_id)+'" data-user-name="'+name+'" data-user-value="'+Number(p.total_value||0)+'" data-user-time="'+Number(p.total_play_seconds||0)+'" data-user-status="'+(banned?"GESPERRT":"AKTIV")+'" data-user-role="'+(isAdmin?"ADMIN":"SPIELER")+'">Spieler öffnen</button>'+
-   '<button type="button" class="'+(banned?"admin-unban":"admin-ban")+'" data-admin-action="'+(banned?"unban":"ban")+'" data-user-id="'+nxEscape(p.user_id)+'">'+(banned?"Entsperren":"Sperren")+'</button>'+
-   '<button type="button" class="admin-money" data-admin-action="cash" data-user-id="'+nxEscape(p.user_id)+'" data-user-name="'+name+'">Cash ändern</button>
-   <button type="button" class="admin-ban" data-admin-action="delete-profile" data-user-id="'+nxEscape(p.user_id)+'" data-user-name="'+name+'">Profil löschen</button>'+
+   '<button type="button" class="'+(banned?"admin-unban":"admin-ban")+'" data-admin-action="'+(banned?"unban":"ban")+'" data-user-id="'+nxEscape(p.user_id)+'">'+(banned?"Entsperren":"Dauerhaft sperren + Rangliste entfernen")+'</button>'+
+   '<button type="button" class="admin-money" data-admin-action="cash" data-user-id="'+nxEscape(p.user_id)+'" data-user-name="'+name+'">Cash ändern</button>'+
+   '<button type="button" class="admin-ban" data-admin-action="delete-profile" data-user-id="'+nxEscape(p.user_id)+'" data-user-name="'+name+'">Profil löschen</button>'+
    '<button type="button" data-admin-action="'+(isAdmin?"remove-admin":"make-admin")+'" data-user-id="'+nxEscape(p.user_id)+'" data-user-name="'+name+'">'+(isAdmin?"Admin entziehen":"Admin machen")+'</button>'+
    '</div></td></tr>';
  }).join(""):'<tr><td colspan="5" class="empty">Keine Spieler gefunden.</td></tr>';
@@ -2207,11 +2431,13 @@ async function nxAdminAction(action,userId,userName){
  }
  if(action==="ban"||action==="unban"){
   const banned=action==="ban";
-  if(!confirm(userName+(banned?" wirklich sperren?":" wieder entsperren?")))return;
-  const {error}=await nxSupabase.from("player_profiles").update({is_banned:banned,updated_at:new Date().toISOString()}).eq("user_id",userId);
-  if(error){showToast("Aktion fehlgeschlagen: "+error.message);return;}
-  showToast(banned?"Spieler wurde gesperrt.":"Spieler wurde entsperrt.");
-  await nxLoadAdminPlayers();return;
+  if(!confirm(userName+(banned?" dauerhaft sperren? Der Spieler wird beim nächsten Sicherheitscheck aus der aktiven Sitzung entfernt und aus beiden Ranglisten ausgeblendet.":" wieder entsperren?")))return;
+  try{
+   const result=await nxPlayerAdminCall(banned?"ban_player":"unban_player",userId);
+   showToast(banned?"Spieler dauerhaft gesperrt, beim nächsten Check gekickt und aus der Rangliste entfernt.":"Spieler wurde entsperrt.");
+   await nxLoadAdminPlayers();await nxLoadLeaderboards();
+  }catch(error){showToast("Aktion fehlgeschlagen: "+(error.message||"Unbekannter Fehler"));}
+  return;
  }
  if(action==="cash"){
   const raw=prompt("Neues virtuelles Cash für "+userName+" in EUR eingeben (0 bis 1.000.000.000.000):");
@@ -2242,14 +2468,31 @@ nxEl("adminPlayers").addEventListener("click",event=>{
  if(button)nxAdminAction(button.dataset.adminAction,button.dataset.userId,button.dataset.userName||"Spieler");
 });
 async function nxEnterGuest(){
+ if(nxIsCrazyGames)await nxInitCrazySdk();
  nxGuestMode=true;currentUser=null;nxPlaytime=0;nxLastTick=Date.now();
- nxEl("accountName").textContent="Gastmodus";
+ nxEl("accountName").textContent=nxPlayerName||"Gast";
  nxEl("logoutBtn").textContent="Gast verlassen";
+ if(nxIsCrazyGames)nxEl("logoutBtn").style.display="none";
  nxEl("adminNav").style.display="none";
  const adminHelp=document.getElementById("nexyAdminHelp");if(adminHelp)adminHelp.hidden=true;
  await nxLoadGuest();
  nxEl("authOverlay").style.display="none";
+ if(nxIsCrazyGames){
+  const documentation=nxEl("documentation");if(documentation)documentation.style.display="none";
+  document.body.style.overflow="";
+  if(nxPlayerName){
+   nxEl("accountName").textContent=nxPlayerName;
+   if(typeof setPage==="function")setPage("dashboard");
+   if(typeof startSimulation==="function")startSimulation();
+   nxCrazyGameplayStart();
+  }else{
+   nxEl("nicknameOverlay").style.display="grid";
+   setTimeout(()=>nxEl("nicknameInput")?.focus(),80);
+  }
+ }
  nxLoadLeaderboards();
+ if(nxBanWatchTimer)clearInterval(nxBanWatchTimer);
+ nxBanWatchTimer=setInterval(nxCheckCurrentPlayerBan,4000);
  if(nxSaveTimer)clearInterval(nxSaveTimer);
  nxSaveTimer=setInterval(async()=>{
   const now=Date.now();
@@ -2260,6 +2503,40 @@ async function nxEnterGuest(){
   await nxSave();
   if(document.querySelector('[data-page="leaderboard"]').classList.contains("active"))nxLoadLeaderboards();
  },10000);
+}
+if(nxEl("adCashBtn"))nxEl("adCashBtn").addEventListener("click",()=>nxRequestRewardAd("cash"));
+if(nxEl("adBoostBtn"))nxEl("adBoostBtn").addEventListener("click",()=>nxRequestRewardAd("boost"));
+setInterval(()=>{if(nxIsCrazyGames)nxRenderAdRewards();},1000);
+nxEl("nicknameForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const name=String(nxEl("nicknameInput").value||"").trim().replace(/\s+/g," ");
+ if(name.length<2||name.length>20){nxEl("nicknameError").textContent="Bitte gib einen Namen mit 2 bis 20 Zeichen ein.";return;}
+ nxPlayerName=name;
+ nxEl("accountName").textContent=name;
+ nxEl("nicknameOverlay").style.display="none";
+ await nxSave();
+ if(typeof setPage==="function")setPage("dashboard");
+ if(typeof startSimulation==="function")startSimulation();
+ nxCrazyGameplayStart();
+});
+let nxBanWatchTimer=null;
+async function nxCheckCurrentPlayerBan(){
+ if(!currentUser||nxGuestMode)return;
+ const checkedUserId=currentUser.id;
+ const {data,error}=await nxSupabase.from("player_profiles").select("is_banned").eq("user_id",checkedUserId).maybeSingle();
+ if(error){console.warn("Ban-Status konnte nicht geprüft werden:",error.message);return;}
+ if(currentUser?.id!==checkedUserId)return;
+ if(data?.is_banned){
+  if(nxSaveTimer)clearInterval(nxSaveTimer);nxSaveTimer=null;
+  if(nxBanWatchTimer)clearInterval(nxBanWatchTimer);nxBanWatchTimer=null;
+  await nxSupabase.auth.signOut();
+  currentUser=null;nxGuestMode=false;
+  nxEl("adminNav").style.display="none";
+  nxSetMode(false);
+  nxAuthMessage("Dieses Konto wurde dauerhaft gesperrt. Die aktive Sitzung wurde beendet.");
+  nxEl("authOverlay").style.display="grid";
+  showToast("Dein Konto wurde vom Administrator gesperrt.");
+ }
 }
 async function nxEnter(user){
  nxGuestMode=false;
@@ -2350,6 +2627,7 @@ nxEl("authForm").addEventListener("submit",async e=>{
  finally{nxEl("authSubmit").disabled=false;}
 });
 nxEl("logoutBtn").addEventListener("click",async()=>{
+ if(nxIsCrazyGames){showToast("Im CrazyGames-Gastmodus ist keine Abmeldung nötig.");return;}
  nxPlaytime+=Math.max(0,Math.round((Date.now()-nxLastTick)/1000));nxLastTick=Date.now();
  await nxSave();
  if(nxSaveTimer)clearInterval(nxSaveTimer);
@@ -2359,9 +2637,9 @@ nxEl("logoutBtn").addEventListener("click",async()=>{
 window.addEventListener("beforeunload",()=>{if(currentUser||nxGuestMode){nxPlaytime+=Math.max(0,Math.round((Date.now()-nxLastTick)/1000));nxSave();}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)nxLastTick=Date.now();});
 (async()=>{
+ if(nxIsCrazyGames){await nxEnterGuest();return;}
  const {data:{session}}=await nxSupabase.auth.getSession();
- if(nxIsCrazyGames){await nxEnterGuest();}
- else if(session)await nxEnter(session.user);
+ if(session)await nxEnter(session.user);
  else nxSetMode(true);
 })();
 </script>
@@ -2377,6 +2655,26 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)nxLastTick
 <script>
 (function () {
   const translations = {"Willkommen zurück":"Welcome back","Melde dich mit deinem Spielernamen und Passwort an.":"Sign in with your username and password.","Spielername":"Username","Passwort":"Password","Anmelden":"Sign in","Konto erstellen":"Create account","Als Gast spielen":"Play as guest","Dein Passwort wird sicher von Supabase Auth verwaltet und nicht im Klartext gespeichert.":"Your password is securely managed by Supabase Auth and is never stored in plain text.","Trading Simulator – Bedienungsanleitung":"Trading Simulator – User Guide","Willkommen bei NEXYRON! Diese Anleitung erklärt dir alle Bereiche, Schaltflächen und Funktionen. Du kannst hier lernen, wie du den simulierten Markt bedienst, virtuelle Trades ausführst und deine Ergebnisse analysierst. Lies die Abschnitte durch und starte danach den Simulator.":"Welcome to NEXYRON! This guide explains all sections, buttons, and features. Learn how to use the simulated market, place virtual trades, and analyze your results. Read the sections, then start the simulator.","01 · Übersicht":"01 · Overview","Das Dashboard verstehen":"Understanding the dashboard","Im Trading-Dashboard findest du den Chart und die wichtigsten Informationen zu deinem ausgewählten Coin.":"The trading dashboard shows the chart and key information about your selected coin.","Gesamtvermögen:":"Total account value:","Dein virtuelles Bargeld plus der aktuelle Wert aller offenen Positionen.":"Your virtual cash plus the current value of all open positions.","Offener Gewinn / Verlust:":"Unrealized profit / loss:","Die rechnerische Entwicklung deiner noch offenen Positionen.":"The calculated performance of your open positions.","Realisierter P/L:":"Realized P/L:","Der Gewinn oder Verlust aus abgeschlossenen Verkäufen.":"Profit or loss from completed sales.","Simulationstempo:":"Simulation speed:","Die eingestellte Geschwindigkeit der künstlichen Kursbewegungen.":"The speed of the simulated price movements.","Verfügbares Cash:":"Available cash:","Das virtuelle Geld, das für neue Käufe zur Verfügung steht.":"Virtual funds available for new purchases.","02 · Geschwindigkeit":"02 · Speed","Marktgeschwindigkeit einstellen":"Adjust market speed","Rechts im Bereich „Simulation steuern“ kannst du das Tempo des simulierten Marktes auswählen.":"Choose the simulated market speed in the “Simulation Controls” panel on the right.","Langsame Kursbewegungen, gut zum Beobachten.":"Slow price movements, ideal for observing.","Etwas schnellerer Ablauf.":"A slightly faster pace.","Schneller Ablauf, voreingestellt.":"Fast pace (default).","Sehr schnelle Kursbewegungen.":"Very fast price movements.","So schnell läuft der simulierte Markt":"Simulated market speed","Langsam":"Slow","Normal":"Normal","Schnell":"Fast","Sehr schnell":"Very fast","Je höher der Multiplikator, desto schneller werden neue simulierte Kurskerzen erzeugt.":"The higher the multiplier, the faster new simulated candles are generated.","Mit „Pause“ hältst du die Kursentwicklung an. Mit „Weiter“ setzt du die Simulation fort. Während der Pause kannst du weiterhin die Oberfläche verwenden und Trades ausführen.":"Press “Pause” to stop price updates. Press “Resume” to continue. You can still use the interface and place trades while paused.","03 · Märkte":"03 · Markets","Coins auswählen":"Select coins","Im Menü „Märkte“ findest du alle verfügbaren simulierten Kryptowährungen.":"Find all available simulated cryptocurrencies in the “Markets” section.","Wähle einen Coin aus der Liste aus.":"Select a coin from the list.","Der Simulator öffnet dessen Chart im Trading-Bereich.":"The simulator opens its chart in the trading area.","Jeder Coin besitzt einen eigenen künstlichen Kursverlauf.":"Each coin has its own simulated price history.","Du kannst verschiedene Coins auswählen und ihre Entwicklungen vergleichen.":"You can select different coins and compare their performance.","Die angezeigten Preise sind simuliert und entsprechen nicht den echten Marktpreisen.":"Displayed prices are simulated and do not reflect real market prices.","04 · Kaufen":"04 · Buy","Einen virtuellen Kauf ausführen":"Place a virtual buy order","So kaufst du einen Coin im Simulator:":"To buy a coin in the simulator:","Wähle zuerst den gewünschten Coin.":"First, select the coin you want.","Gib unter „Betrag in EUR“ den Betrag ein, den du investieren möchtest.":"Enter the amount you want to invest under “Amount in EUR”.","Die geschätzte Coin-Menge wird unter dem Eingabefeld angezeigt.":"The estimated coin quantity appears below the input field.","Klicke auf „Kaufen“, um den virtuellen Trade auszuführen.":"Click “Buy” to place the virtual trade.","Der Ablauf eines Trades":"How a trade works","Betrag":"Amount","eingeben":"Enter","Kaufen":"Buy","Coin erhalten":"Receive coin","Position":"Position","beobachten":"Monitor","Später kannst du deine Position teilweise oder vollständig verkaufen.":"You can later sell part or all of your position.","Der Simulator prüft, ob dein virtuelles Guthaben ausreicht. Auf Käufe wird eine simulierte Gebühr von 0,1 % berechnet.":"The simulator checks whether you have enough virtual funds. A simulated 0.1% fee is charged on purchases.","Nach dem Kauf wird die Position gespeichert und dein verfügbares Cash entsprechend reduziert.":"After the purchase, the position is saved and your available cash is reduced accordingly.","05 · Verkaufen":"05 · Sell","Positionen verkaufen":"Sell positions","Du kannst Coins teilweise oder vollständig verkaufen.":"You can sell part or all of your coins.","Verkaufen:":"Sell:","Gib den gewünschten Verkaufswert in Euro im Betragsfeld ein. Der Simulator berechnet daraus die Coin-Menge.":"Enter the desired sale value in euros. The simulator calculates the coin quantity.","Position komplett verkaufen:":"Sell entire position:","Schließt die gesamte offene Position des ausgewählten Coins.":"Closes the entire open position for the selected coin.","Alles verkaufen im Portfolio:":"Sell all in portfolio:","Verkauft die jeweilige Position direkt aus der Positionsübersicht.":"Sells the selected position directly from the positions overview.","Verkauf und Ergebnis":"Sale and result","auswählen":"Select","Coin abgeben":"Sell coin","Cash und":"Cash and","P/L prüfen":"check P/L","Der realisierte Gewinn oder Verlust hängt vom Verkaufspreis, dem Einstiegspreis und den Gebühren ab.":"Realized profit or loss depends on the sale price, entry price, and fees.","Ein Verkauf ist nur möglich, wenn du ausreichend Coins besitzt. Verkaufsgebühren werden ebenfalls berücksichtigt.":"You can only sell coins you own. Selling fees are also applied.","Der realisierte Gewinn oder Verlust wird nach einem Verkauf berechnet und im Trade-Verlauf festgehalten.":"Realized profit or loss is calculated after a sale and recorded in your trade history.","06 · Chart":"06 · Chart","Kerzen und Zeiträume":"Candlesticks and timeframes","Der Chart stellt die künstlichen Kursbewegungen als Kerzen dar.":"The chart displays simulated price movements as candlesticks.","So liest du eine Kerze":"How to read a candlestick","Kerzenkörper zeigen Eröffnung und Schluss; die Dochte markieren Hoch und Tief.":"The candle body shows the open and close; the wicks mark the high and low.","Grüne Kerze:":"Green candle:","Der Schlusskurs liegt über dem Eröffnungskurs.":"The closing price is above the opening price.","Rote Kerze:":"Red candle:","Der Schlusskurs liegt unter dem Eröffnungskurs.":"The closing price is below the opening price.","Dochte:":"Wicks:","Zeigen das Hoch und Tief der jeweiligen Kerze.":"Show the high and low of each candle.","Zeiträume:":"Timeframes:","1m, 5m, 15m, 1h, 4h, 1D und 1W gruppieren die simulierten Kerzen unterschiedlich.":"1m, 5m, 15m, 1h, 4h, 1D, and 1W group simulated candles into different intervals.","Zoom:":"Zoom:","Mit Plus und Minus veränderst du die Anzahl der sichtbaren Kerzen.":"Use plus and minus to change the number of visible candles.","Ansicht zurücksetzen:":"Reset view:","Stellt die Standard-Zoomansicht wieder her.":"Restores the default zoom level.","Die Zeitangaben unter dem Chart sind interne Simulationsindizes und keine echten Zeitstempel.":"Time labels below the chart are internal simulation indexes, not real timestamps.","07 · Indikatoren":"07 · Indicators","Gleitende Durchschnitte und Volumen":"Moving averages and volume","Über die Kontrollkästchen oberhalb des Charts kannst du zusätzliche Darstellungen ein- und ausschalten.":"Use the checkboxes above the chart to show or hide additional indicators.","MA:":"MA:","Zeigt zwei gleitende Durchschnitte über 9 und 21 Kerzen.":"Displays two moving averages over 9 and 21 candles.","Volumen:":"Volume:","Zeigt simulierte Volumenbalken unterhalb der Kerzen.":"Displays simulated volume bars below the candles.","Ein gleitender Durchschnitt glättet vergangene Schlusskurse. Er reagiert verzögert und sagt nicht zuverlässig voraus, wie sich der Markt weiterentwickelt.":"A moving average smooths past closing prices. It lags behind price movements and cannot reliably predict future market direction.","08 · Zeichnungen":"08 · Drawings","Chart analysieren und zeichnen":"Analyze and draw on the chart","Du kannst direkt im Chart eigene Markierungen einzeichnen.":"You can draw your own annotations directly on the chart.","Cursor:":"Cursor:","Normale Chartbedienung ohne neue Zeichnung.":"Normal chart interaction without creating a drawing.","Freihand:":"Freehand:","Zeichnet eine Linie entlang deiner Maus- oder Fingerbewegung.":"Draws a line as you move your mouse or finger.","Trendlinie:":"Trend line:","Verbindet zwei Punkte.":"Connects two points.","Horizontale:":"Horizontal line:","Zeichnet eine horizontale Preislinie.":"Draws a horizontal price line.","Pfeil:":"Arrow:","Zeichnet eine Linie mit Pfeilspitze.":"Draws a line with an arrowhead.","Radierer:":"Eraser:","Entfernt eine Zeichnung, wenn du nahe an einem ihrer gespeicherten Punkte klickst.":"Removes a drawing when you click near one of its saved points.","Rückgängig:":"Undo:","Stellt die letzte gespeicherte Zeichnungsänderung wieder her.":"Reverts the last saved drawing change.","Zeichnungen löschen:":"Clear drawings:","Entfernt alle Zeichnungen des ausgewählten Coins.":"Removes all drawings for the selected coin.","Die Zeichnungen werden lokal gespeichert und beim Wechsel des Coins getrennt verwaltet.":"Drawings are saved locally and kept separate for each coin.","09 · Preis-Alarm":"09 · Price alert","Preisalarme setzen":"Set price alerts","Mit einem Preisalarm kannst du einen Kurs beobachten.":"A price alert lets you monitor a price level.","Gib im Bereich „Preis-Alarm“ deinen gewünschten Alarmkurs in Euro ein.":"Enter your desired alert price in euros in the “Price Alert” section.","Klicke auf „Alarm setzen“.":"Click “Set alert”.","Liegt der eingegebene Kurs oberhalb des aktuellen Preises, wartet der Simulator auf einen Anstieg bis zu diesem Kurs.":"If the entered price is above the current price, the simulator waits for the price to rise to that level.","Liegt er unterhalb des aktuellen Preises, wartet er auf einen Rückgang bis zu diesem Kurs.":"If it is below the current price, the simulator waits for the price to fall to that level.","Beim Erreichen des Kurses erscheint eine Meldung im Simulator.":"A message appears in the simulator when the price is reached.","Die Alarme sind nur während der aktuellen Sitzung aktiv. Sie sind keine externen Benachrichtigungen und werden nach einem Neuladen nicht wiederhergestellt.":"Alerts are active only during the current session. They are not external notifications and are not restored after reloading.","10 · Portfolio":"10 · Portfolio","Deine Positionen überprüfen":"Review your positions","Im Menü „Portfolio“ findest du die Übersicht deiner offenen Positionen.":"The “Portfolio” section shows your open positions.","Menge:":"Quantity:","Die Anzahl deiner Coins.":"The number of coins you hold.","Ø Einstieg:":"Avg. entry:","Der durchschnittliche Einstiegspreis inklusive der beim Kauf berücksichtigten Gebühren.":"The average entry price, including fees charged on purchase.","Aktueller Preis:":"Current price:","Der aktuelle simulierte Kurs.":"The current simulated price.","Wert:":"Value:","Die aktuelle Bewertung deiner Position.":"The current value of your position.","Offener P/L:":"Unrealized P/L:","Der rechnerische Unterschied zwischen aktuellem Kurs und durchschnittlichem Einstieg.":"The difference between the current price and your average entry price.","Alles verkaufen:":"Sell all:","Schließt die jeweilige Position.":"Closes the selected position.","Die Werte können sich während der Simulation verändern, solange der Markt läuft.":"Values may change while the simulation is running.","11 · Verlauf":"11 · History","Trade-Verlauf und CSV-Export":"Trade history and CSV export","Im Menü „Trade-Verlauf“ findest du deine aufgezeichneten virtuellen Käufe und Verkäufe.":"The “Trade History” section lists your recorded virtual purchases and sales.","Die Tabelle zeigt Zeit, Typ, Coin, Menge, Preis, Gebühr und realisierten Gewinn oder Verlust.":"The table shows time, type, coin, quantity, price, fee, and realized profit or loss.","CSV exportieren:":"Export CSV:","Erstellt einen Export des gespeicherten Trade-Verlaufs, den du beispielsweise in einer Tabellenkalkulation öffnen kannst.":"Exports your saved trade history so you can open it in a spreadsheet.","Verlauf löschen:":"Clear history:","Löscht die Trade-Historie nach einer Bestätigung.":"Deletes trade history after confirmation.","Das Löschen des Verlaufs löscht nicht automatisch dein Portfolio oder dein virtuelles Guthaben.":"Deleting history does not automatically delete your portfolio or virtual balance.","12 · Journal":"12 · Journal","Deine Trading-Ideen dokumentieren":"Record your trading ideas","Im Trading-Journal kannst du deine Beobachtungen und Entscheidungen festhalten.":"Use the trading journal to record your observations and decisions.","Titel:":"Title:","Vergib einen Namen für deinen Eintrag.":"Give your entry a title.","Marktgefühl:":"Market sentiment:","Wähle Neutral, Optimistisch, Vorsichtig oder Unsicher.":"Choose Neutral, Optimistic, Cautious, or Unsure.","Notizen:":"Notes:","Beschreibe deine Idee, deinen Plan und deine Beobachtungen.":"Describe your idea, plan, and observations.","Eintrag speichern:":"Save entry:","Speichert den Eintrag lokal.":"Saves the entry locally.","Eintrag löschen:":"Delete entry:","Entfernt einen gespeicherten Journal-Eintrag.":"Removes a saved journal entry.","Nutze das Journal, um nach Trades zu prüfen, ob du deinen Plan eingehalten hast und was du beim nächsten Versuch verbessern möchtest.":"Use the journal after trades to review whether you followed your plan and what you could improve next time.","13 · Lernen":"13 · Learn","Die Lernsektion nutzen":"Using the learning section","Im Bereich „Lernen“ findest du kurze Grundlagen zu verschiedenen Themen.":"The “Learn” section contains short introductions to different topics.","Kerzen und ihre Bestandteile verstehen.":"Understand candlesticks and their components.","Trendlinien zur Untersuchung möglicher Trends verwenden.":"Use trend lines to examine possible trends.","Risiko und Positionsgröße beachten.":"Consider risk and position size.","Gleitende Durchschnitte verstehen.":"Understand moving averages.","Das Gelernte mit dem Chart und dem Journal üben.":"Practice what you learn using the chart and journal.","Die Lernsektion ist eine Einführung und ersetzt keine umfassende Finanzbildung.":"The learning section is an introduction and does not replace comprehensive financial education.","14 · Speichern":"14 · Saving","Speicherung und Zurücksetzen":"Saving and resetting","Mit deinem Konto werden Guthaben, Positionen, Trade-Verlauf, Journal, Zeichnungen, ausgewählter Coin, Geschwindigkeit und Zeitraum in deinem Online-Profil gespeichert.":"Your account saves your balance, positions, trade history, journal, drawings, selected coin, speed, and timeframe to your online profile.","Gespeicherte Daten bleiben normalerweise bei einem Neuladen im selben Browser erhalten.":"Saved data normally remains available after reloading in the same browser.","Dein Spielstand wird nach der Anmeldung auch auf anderen Geräten geladen.":"After signing in, your saved progress is also loaded on other devices.","Deine Spielzeit wird während der Nutzung automatisch gezählt und gespeichert.":"Your play time is automatically tracked and saved while you use the simulator.","Zurücksetzen:":"Reset:","Setzt Guthaben, Positionen, Verlauf, Zeichnungen und Journal zurück und stellt die Startwerte wieder her.":"Resets your balance, positions, history, drawings, and journal to their starting values.","Ein Zurücksetzen kann nicht rückgängig gemacht werden.":"A reset cannot be undone.","15 · Grenzen":"15 · Limitations","Was kann der Simulator – und was nicht?":"What can and cannot the simulator do?","Virtuelle Käufe und Verkäufe üben.":"Practice virtual buying and selling.","Simulierte Kurse beobachten.":"Observe simulated prices.","Charts und Indikatoren untersuchen.":"Explore charts and indicators.","Virtuelle Positionen, Ergebnisse und Trades verfolgen.":"Track virtual positions, results, and trades.","Eigene Zeichnungen, Preisalarme und Journal-Einträge nutzen.":"Use your own drawings, price alerts, and journal entries.","Der Simulator bietet keine echten Marktdaten, keine Verbindung zu einer Börse, keine echten Orders, keine echten Ein- oder Auszahlungen und keine Garantie für zukünftige Kursentwicklungen.":"The simulator does not provide real market data, connect to an exchange, place real orders, process real deposits or withdrawals, or guarantee future price movements.","Die Marktbewegungen sind zufällig erzeugt. Sie sind nicht aus historischen oder aktuellen Kursdaten abgeleitet.":"Market movements are randomly generated and are not based on historical or current market data.","Wichtiger Hinweis:":"Important notice:","NEXYRON ist ein Lern- und Paper-Trading-Simulator. Das Guthaben und alle Trades sind virtuell. Es wird kein echtes Geld bewegt. Gewinne und Verluste im Simulator sind keine Vorhersage für echte Märkte und keine Anlageberatung.":"NEXYRON is an educational paper-trading simulator. Your balance and all trades are virtual. No real money is involved. Simulator gains and losses do not predict real markets and are not investment advice.","✓ Alles verstanden – Simulator öffnen":"✓ Got it – Open simulator","NEXYRON · Paper-Trading-Lernsimulator · Creator Yusuf":"NEXYRON · Paper Trading Simulator · Creator Yusuf","SIMULATION AKTIV":"SIMULATION ACTIVE","Nicht angemeldet":"Not signed in","Abmelden":"Sign out","Zurücksetzen":"Reset","WORKSPACE":"WORKSPACE","▦   Trading":"▦   Trading","◈   Märkte":"◈   Markets","▤   Portfolio":"▤   Portfolio","↻   Trade-Verlauf":"↻   Trade History","✎   Trading-Journal":"✎   Trading Journal","▣   Lernen":"▣   Learn","🏆   Rangliste":"🏆   Leaderboard","🛡️   Admin":"🛡️   Admin","Virtuelles Guthaben":"Virtual balance","Nur Paper Trading":"Paper trading only","Rangliste":"Leaderboard","Die besten Spieler von NEXYRON.":"Top NEXYRON players.","🏆 Top Verdiener":"🏆 Top earners","Sortiert nach virtuellem Gesamtvermögen":"Sorted by total virtual account value","Spieler":"Player","Vermögen":"Net worth","Lade Rangliste …":"Loading leaderboard …","⏱️ Top Spielzeit":"⏱️ Top play time","Wer insgesamt am längsten gespielt hat":"Players with the most total play time","Spielzeit":"Play time","Admin Center":"Admin Center","Spielerverwaltung für NEXYRON. Änderungen betreffen ausschließlich virtuelle Spielstände.":"NEXYRON player management. Changes affect virtual progress only.","Spieler insgesamt":"Total players","Gesperrte Spieler":"Banned players","Admin-Konto":"Admin account","Berechtigung":"Permission","↻ Aktualisieren":"↻ Refresh","Spielerliste wird geladen …":"Loading player list …","Status":"Status","Virtuelles Vermögen":"Virtual net worth","Aktionen":"Actions","Lade Spieler …":"Loading players …","Hinweis: Geldbearbeitung ändert nur das virtuelle Cash im Paper-Trading-Spiel. Es werden keine echten Zahlungen oder Konten verändert.":"Note: Balance changes affect only virtual cash in the paper-trading simulator. No real payments or accounts are changed.","Trading Dashboard":"Trading Dashboard","Übe deine Strategie in einer simulierten Marktumgebung.":"Practice your strategy in a simulated market environment.","Gesamtvermögen":"Total account value","Cash + Positionen":"Cash + positions","Offener Gewinn / Verlust":"Unrealized profit / loss","Nicht realisiert":"Unrealized","Realisierter P/L":"Realized P/L","Geschlossene Anteile":"Closed positions","Simulationstempo":"Simulation speed","Läuft":"Running","BTC / EUR · Simulierter Markt":"BTC / EUR · Simulated market","↖ Cursor":"↖ Cursor","✎ Freihand":"✎ Freehand","╱ Trendlinie":"╱ Trend line","― Horizontale":"― Horizontal line","➜ Pfeil":"➜ Arrow","⌫ Radierer":"⌫ Eraser","↶ Rückgängig":"↶ Undo","Zeichnungen löschen":"Clear drawings","＋ Zoom":"＋ Zoom","－ Zoom":"－ Zoom","Ansicht zurücksetzen":"Reset view","Volumen":"Volume","Simulation läuft":"Simulation running","Ziehe im Chart, um zu zeichnen · Zoom verändert Kerzen und Zeichnungen zusammen":"Drag on the chart to draw · Zoom changes candles and drawings together","Simulation steuern":"Simulation controls","Marktgeschwindigkeit":"Market speed","1× – langsam":"1× – slow","5× – schnell":"5× – fast","10× – sehr schnell":"10× – very fast","Ⅱ Pause":"Ⅱ Pause","Kurse sind künstlich erzeugt. Es gibt keine echten Marktdaten und keine echten Orders.":"Prices are simulated. There is no real market data or real trading.","Virtueller Trade":"Virtual trade","Verfügbares Cash":"Available cash","Betrag in EUR":"Amount in EUR","Geschätzte Menge: —":"Estimated quantity: —","Position komplett verkaufen":"Sell entire position","Keine offene Position in diesem Coin.":"No open position for this coin.","Preis-Alarm":"Price alert","Alarmkurs (EUR)":"Alert price (EUR)","Alarm setzen":"Set alert","Kein aktiver Alarm.":"No active alert.","Märkte":"Markets","Wähle einen Coin aus, um seinen Chart zu öffnen.":"Select a coin to open its chart.","Portfolio":"Portfolio","Deine virtuellen Positionen und deren Entwicklung.":"Your virtual positions and their performance.","Cash":"Cash","Positionswert":"Position value","Gesamtwert":"Total value","Offene Positionen":"Open positions","Coin":"Coin","Menge":"Quantity","Ø Einstieg":"Avg. entry","Aktueller Preis":"Current price","Wert":"Value","Offener P/L":"Unrealized P/L","Aktion":"Action","Trade-Verlauf":"Trade history","Deine simulierten Käufe und Verkäufe.":"Your simulated purchases and sales.","CSV exportieren":"Export CSV","Verlauf löschen":"Clear history","Zeit":"Time","Typ":"Type","Preis":"Price","Gebühr":"Fee","Trading-Journal":"Trading journal","Notiere deine Idee, deine Regeln und was du gelernt hast.":"Record your idea, your rules, and what you learned.","Eintrag erstellen":"Create entry","Titel":"Title","Marktgefühl":"Market sentiment","Optimistisch":"Optimistic","Vorsichtig":"Cautious","Unsicher":"Unsure","Notizen":"Notes","Eintrag speichern":"Save entry","Gespeicherte Einträge":"Saved entries","Trading lernen":"Learn trading","Grundlagen zum Üben – keine Anlageberatung.":"Practice the basics – not investment advice.","1. Kerzen verstehen":"1. Understanding candlesticks","Der Kerzenkörper zeigt Eröffnungs- und Schlusskurs. Die Dochte zeigen Hoch und Tief innerhalb des dargestellten Zeitraums. Eine grüne Kerze bedeutet in diesem Simulator, dass der Schlusskurs über dem Eröffnungskurs liegt.":"The candle body shows the opening and closing prices. The wicks show the high and low during the displayed period. In this simulator, a green candle means the closing price is above the opening price.","2. Trendlinien":"2. Trend lines","Verbinde relevante Hochs oder Tiefs, um mögliche Trendrichtungen zu untersuchen. Eine Linie allein sagt nicht voraus, was als Nächstes passiert.":"Connect relevant highs or lows to examine possible trend directions. A line alone cannot predict what happens next.","3. Risiko und Positionsgröße":"3. Risk and position sizing","Teste kleine virtuelle Beträge und überlege vor jedem Trade, was deine Idee widerlegen würde. Der Simulator ist kein echtes Konto.":"Test small virtual amounts and consider what would invalidate your idea before each trade. This is not a real account.","4. Gleitender Durchschnitt":"4. Moving average","Der gleitende Durchschnitt glättet vergangene Schlusskurse. Er reagiert verzögert und ist keine Garantie für zukünftige Bewegungen.":"A moving average smooths past closing prices. It lags and does not guarantee future movements.","5. Übung":"5. Practice","Wähle einen Coin, verändere die Geschwindigkeit, zeichne eine Trendlinie und schreibe danach ins Journal, was du beobachtet hast.":"Choose a coin, change the speed, draw a trend line, then write down your observations in the journal.","NEXYRON · Paper-Trading-Lernsimulator · Alle Kurse und Trades sind simuliert · Creator Yusuf":"NEXYRON · Paper Trading Simulator · All prices and trades are simulated · Creator Yusuf","NEXYRON GUIDE":"NEXYRON GUIDE","Hey, ich bin NEXI!":"Hey, I'm NEXI!","Tippe einen Bereich an – ich erkläre ihn dir.":"Tap a section and I'll explain it.","▦ Trading":"▦ Trading","◈ Märkte":"◈ Markets","▤ Portfolio":"▤ Portfolio","↻ Trade-Verlauf":"↻ Trade History","✎ Journal":"✎ Journal","▣ Lernen":"▣ Learn","🏆 Rangliste":"🏆 Leaderboard","🛡 Admin":"🛡 Admin","⏱ Spielzeit":"⏱ Play time","⌁ Bedienung":"⌁ Controls","Wobei brauchst du Hilfe?":"What do you need help with?","Wähle oben einen Bereich. Du kannst NEXI jederzeit erneut antippen, um den Helfer auszublenden und normal weiterzuspielen.":"Choose a section above. Tap NEXI again at any time to hide the helper and continue playing.","NEXI ist immer da, wenn du Fragen hast.":"NEXI is always here if you have questions.","Deutsch":"Deutsch","English":"English","Pausiert":"Paused","Simulation pausiert":"Simulation paused","Weiter":"Resume","Gastmodus":"Guest mode","Gast verlassen":"Exit guest mode","Willkommen bei NEXYRON":"Welcome to NEXYRON","Spiele direkt und ohne Konto.":"Play instantly without an account.","Spiel starten":"Start playing","Neues Konto erstellen":"Create account","Zum Login":"Back to sign in","Wähle einen Spielernamen und ein Passwort. Dein Spielstand wird online gespeichert.":"Choose a username and password. Your progress will be saved online.","Bitte gib einen gültigen Betrag ein.":"Please enter a valid amount.","Nicht genügend virtuelles Guthaben.":"Not enough virtual funds.","Bitte gib einen gültigen Verkaufsbetrag ein.":"Please enter a valid sale amount.","Bitte gib einen gültigen Alarmkurs ein.":"Please enter a valid alert price.","Möchtest du den Trade-Verlauf wirklich löschen?":"Are you sure you want to delete your trade history?","Trade-Verlauf gelöscht.":"Trade history deleted.","Simulation zurücksetzen? Guthaben und Verlauf werden zurückgesetzt.":"Reset the simulation? Your balance and history will be reset.","Simulation zurückgesetzt.":"Simulation reset.","Diese Aktion ist für dein eigenes Admin-Konto gesperrt.":"This action is disabled for your own admin account.","Admin-Rolle konnte nicht geändert werden: ":"Could not change admin role: ","Neues virtuelles Cash für ":"New virtual cash balance for ","Bitte einen gültigen Betrag eingeben.":"Please enter a valid amount.","Cash konnte nicht geändert werden: ":"Could not update cash: ","Spieler öffnen":"View player","Cash ändern":"Change cash","Rangliste nicht verfügbar":"Leaderboard unavailable","Spielerliste konnte nicht geladen werden. Bitte Datenbankrechte prüfen.":"Could not load player list. Please check database permissions.","Spielern angezeigt. „Spieler öffnen“ zeigt die Kontodetails; die Aktionen stehen direkt daneben.":"players shown. “View player” opens account details; actions are next to it.","Keine offenen Positionen.":"No open positions.","Noch keine offenen Positionen.":"No open positions yet.","Noch keine Trades vorhanden.":"No trades yet.","Noch keine Journal-Einträge.":"No journal entries yet.","Ⅱ Weiter":"Ⅱ Resume","Geschätzte Menge:":"Estimated quantity:","Geschätzte Menge: ":"Estimated quantity: ","Verkauf":"Sell","Kauf":"Buy","Verkauft":"Sold","Gekauft":"Bought","Alarm ausgelöst":"Alert triggered","Markt":"Market","Nicht genügend Coins für diesen Verkauf.":"Not enough coins for this sale.","Der Betrag liegt über deinem verfügbaren Guthaben.":"The amount exceeds your available balance.","Bitte wähle zuerst einen Coin aus.":"Please select a coin first.","Spielername suchen …":"Search username …","Spieler konnte nicht geladen werden.":"Could not load player.","Spielzeit wird geladen …":"Loading play time …","2×":"2×","5×":"5×","Neutral":"Neutral"};
+  Object.assign(translations,{
+    "Wie heißt du im Spiel?":"What is your in-game name?","Gib nur deinen Spielernamen ein. CrazyGames speichert deinen Namen und deinen Spielstand.":"Enter only your player name. CrazyGames saves your name and game progress.","Dein Spielername":"Your player name","Zum Beispiel Alex":"For example Alex","Spiel starten":"Start game","Position verkaufen":"Sell position",
+    "🎯   Missionen":"🎯   Missions","Missionen & Erfolge":"Missions & Achievements","Erfülle tägliche Aufgaben, sammle XP und schalte Erfolge frei. Alle Fortschritte basieren auf virtuellen Trades.":"Complete daily tasks, earn XP and unlock achievements. All progress is based on virtual trades.","Trader-Level":"Trader level","Abgeschlossene Trades":"Completed trades","Virtuelle Käufe und Verkäufe":"Virtual buys and sells","Freigeschaltete Erfolge":"Achievements unlocked","Deine Meilensteine":"Your milestones","Tagesaufgabe":"Daily challenge","Erneuert sich jeden Tag":"Resets every day","TÄGLICHE HERAUSFORDERUNG":"DAILY CHALLENGE","Führe heute 3 virtuelle Trades aus":"Complete 3 virtual trades today","Kaufe oder verkaufe beliebige Coins. Die Aufgabe wird lokal nach deinem Kalendertag gezählt.":"Buy or sell any coin. Progress is counted locally by calendar day.","Belohnung: 75 XP":"Reward: 75 XP","Deine Erfolge":"Your achievements","Offen":"Open","Erledigt":"Completed","Erster Trade":"First trade","Schließe deinen ersten virtuellen Trade ab.":"Complete your first virtual trade.","Aktiver Trader":"Active trader","Führe insgesamt 10 virtuelle Trades aus.":"Complete 10 virtual trades in total.","Trader mit Erfahrung":"Experienced trader","Führe insgesamt 50 virtuelle Trades aus.":"Complete 50 virtual trades in total.","Gewinnziel":"Profit goal","Erreiche mindestens 100 € realisierten virtuellen Gewinn.":"Reach at least €100 in realized virtual profit.","Freigeschaltet":"Unlocked","Noch gesperrt":"Locked","Tagesaufgabe abgeschlossen · +75 XP":"Daily challenge completed · +75 XP","Online-Rangliste folgt mit CrazyGames-Konten.":"Online leaderboard will be available with CrazyGames accounts.","Missionen":"Missions","Missionen & Erfolge":"Missions & Achievements"
+  });
+  Object.assign(translations,{
+    "FREIWILLIGE VIDEO-BONI":"OPTIONAL VIDEO REWARDS",
+    "Werbung ansehen – Bonus erhalten":"Watch an ad – get a bonus",
+    "Die Videos sind freiwillig. Du kannst jederzeit ohne Werbung weiterspielen. Belohnungen sind nur virtuelles Spielgeld.":"Videos are optional. You can keep playing without ads. Rewards are virtual game money only.",
+    "+1.000 € Spielgeld":"+€1,000 virtual cash",
+    "Sieh dir ein Video an und erhalte 1.000 € virtuelles Guthaben.":"Watch a video and receive €1,000 in virtual cash.",
+    "⚡ 2× Gewinn für 10 Minuten":"⚡ 2× profit for 10 minutes",
+    "Verdopple zusätzliche positive Trading-Gewinne aus Verkäufen für 10 Minuten.":"Double additional positive trading profits from sales for 10 minutes.",
+    "Noch nicht aktiviert":"Not activated yet",
+    "Werbe-Boni sind optional und nur verfügbar, wenn CrazyGames ein Video bereitstellt.":"Ad rewards are optional and only available when CrazyGames has a video.",
+    "Werbung wird geladen …":"Loading ad …",
+    "CrazyGames-Werbung nicht verfügbar":"CrazyGames ads unavailable",
+    "Wieder verfügbar in ":"Available again in ",
+    "Pro erfolgreichem Video gibt es genau eine Belohnung. Zwischen Videos gilt eine Pause von 3 Minuten.":"Each successful video grants one reward. There is a 3-minute cooldown between videos.",
+    "Kein Video verfügbar oder Werbung fehlgeschlagen. Es wurde keine Belohnung vergeben. Versuch es später erneut.":"No video available or the ad failed. No reward was granted. Please try again later."
+  });
   const select = document.getElementById("language-select");
   const saved = localStorage.getItem("nexyron-language") || "en";
   let currentLanguage = saved === "de" ? "de" : "en";
