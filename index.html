@@ -2392,7 +2392,7 @@ async function nxLoadAdminPlayers(){
    '<td>'+nxFormatTime(Number(p.total_play_seconds||0))+'</td>'+
    '<td><div class="admin-actions">'+
    '<button type="button" data-admin-action="open-player" data-user-id="'+nxEscape(p.user_id)+'" data-user-name="'+name+'" data-user-value="'+Number(p.total_value||0)+'" data-user-time="'+Number(p.total_play_seconds||0)+'" data-user-status="'+(banned?"GESPERRT":"AKTIV")+'" data-user-role="'+(isAdmin?"ADMIN":"SPIELER")+'">Spieler öffnen</button>'+
-   '<button type="button" class="'+(banned?"admin-unban":"admin-ban")+'" data-admin-action="'+(banned?"unban":"ban")+'" data-user-id="'+nxEscape(p.user_id)+'">'+(banned?"Entsperren":"Sperren")+'</button>'+
+   '<button type="button" class="'+(banned?"admin-unban":"admin-ban")+'" data-admin-action="'+(banned?"unban":"ban")+'" data-user-id="'+nxEscape(p.user_id)+'">'+(banned?"Entsperren":"Dauerhaft sperren + Rangliste entfernen")+'</button>'+
    '<button type="button" class="admin-money" data-admin-action="cash" data-user-id="'+nxEscape(p.user_id)+'" data-user-name="'+name+'">Cash ändern</button>'+
    '<button type="button" class="admin-ban" data-admin-action="delete-profile" data-user-id="'+nxEscape(p.user_id)+'" data-user-name="'+name+'">Profil löschen</button>'+
    '<button type="button" data-admin-action="'+(isAdmin?"remove-admin":"make-admin")+'" data-user-id="'+nxEscape(p.user_id)+'" data-user-name="'+name+'">'+(isAdmin?"Admin entziehen":"Admin machen")+'</button>'+
@@ -2431,11 +2431,13 @@ async function nxAdminAction(action,userId,userName){
  }
  if(action==="ban"||action==="unban"){
   const banned=action==="ban";
-  if(!confirm(userName+(banned?" wirklich sperren?":" wieder entsperren?")))return;
-  const {error}=await nxSupabase.from("player_profiles").update({is_banned:banned,updated_at:new Date().toISOString()}).eq("user_id",userId);
-  if(error){showToast("Aktion fehlgeschlagen: "+error.message);return;}
-  showToast(banned?"Spieler wurde gesperrt.":"Spieler wurde entsperrt.");
-  await nxLoadAdminPlayers();return;
+  if(!confirm(userName+(banned?" dauerhaft sperren? Der Spieler wird beim nächsten Sicherheitscheck aus der aktiven Sitzung entfernt und aus beiden Ranglisten ausgeblendet.":" wieder entsperren?")))return;
+  try{
+   const result=await nxPlayerAdminCall(banned?"ban_player":"unban_player",userId);
+   showToast(banned?"Spieler dauerhaft gesperrt, beim nächsten Check gekickt und aus der Rangliste entfernt.":"Spieler wurde entsperrt.");
+   await nxLoadAdminPlayers();await nxLoadLeaderboards();
+  }catch(error){showToast("Aktion fehlgeschlagen: "+(error.message||"Unbekannter Fehler"));}
+  return;
  }
  if(action==="cash"){
   const raw=prompt("Neues virtuelles Cash für "+userName+" in EUR eingeben (0 bis 1.000.000.000.000):");
@@ -2489,6 +2491,8 @@ async function nxEnterGuest(){
   }
  }
  nxLoadLeaderboards();
+ if(nxBanWatchTimer)clearInterval(nxBanWatchTimer);
+ nxBanWatchTimer=setInterval(nxCheckCurrentPlayerBan,4000);
  if(nxSaveTimer)clearInterval(nxSaveTimer);
  nxSaveTimer=setInterval(async()=>{
   const now=Date.now();
@@ -2515,6 +2519,25 @@ nxEl("nicknameForm").addEventListener("submit",async event=>{
  if(typeof startSimulation==="function")startSimulation();
  nxCrazyGameplayStart();
 });
+let nxBanWatchTimer=null;
+async function nxCheckCurrentPlayerBan(){
+ if(!currentUser||nxGuestMode)return;
+ const checkedUserId=currentUser.id;
+ const {data,error}=await nxSupabase.from("player_profiles").select("is_banned").eq("user_id",checkedUserId).maybeSingle();
+ if(error){console.warn("Ban-Status konnte nicht geprüft werden:",error.message);return;}
+ if(currentUser?.id!==checkedUserId)return;
+ if(data?.is_banned){
+  if(nxSaveTimer)clearInterval(nxSaveTimer);nxSaveTimer=null;
+  if(nxBanWatchTimer)clearInterval(nxBanWatchTimer);nxBanWatchTimer=null;
+  await nxSupabase.auth.signOut();
+  currentUser=null;nxGuestMode=false;
+  nxEl("adminNav").style.display="none";
+  nxSetMode(false);
+  nxAuthMessage("Dieses Konto wurde dauerhaft gesperrt. Die aktive Sitzung wurde beendet.");
+  nxEl("authOverlay").style.display="grid";
+  showToast("Dein Konto wurde vom Administrator gesperrt.");
+ }
+}
 async function nxEnter(user){
  nxGuestMode=false;
  currentUser=user;
