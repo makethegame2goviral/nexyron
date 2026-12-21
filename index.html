@@ -1552,6 +1552,7 @@ function executeBuy() {
     fee,
     pl: 0
   });
+  if(typeof nxRegisterMissionTrade==="function")nxRegisterMissionTrade();
 
   renderAll();
   showToast(`${selectedCoin} virtuell gekauft.`);
@@ -1604,6 +1605,7 @@ function executeSell(all = false) {
     fee,
     pl
   });
+  if(typeof nxRegisterMissionTrade==="function")nxRegisterMissionTrade();
 
   renderAll();
   showToast(`${selectedCoin} virtuell verkauft. Ergebnis: ${money(pl)}`);
@@ -1995,6 +1997,7 @@ function nxCrazyGameplayStop(){
  if(nxCrazySdkReady)try{window.CrazyGames.SDK.game.gameplayStop();}catch(error){console.warn("CrazyGames gameplayStop fehlgeschlagen:",error);}
 }
 let nxPlaytime = 0;
+let nxProgress = {totalTrades:0,dailyTrades:{}};
 let nxLastTick = Date.now();
 let nxSaveTimer = null;
 const nxEl = id => document.getElementById(id);
@@ -2051,10 +2054,15 @@ function nxSetMode(register){
  nxAuthMessage("");
 }
 function nxState(){
- return {cash,realizedPL,selectedCoin,speed,timeframe,history,journal,positions,drawings,lastPrice};
+ return {cash,realizedPL,selectedCoin,speed,timeframe,history,journal,positions,drawings,lastPrice,progress:nxProgress};
 }
 function nxApplyState(st){
  if(!st||typeof st!=="object")return;
+ if(st.progress&&typeof st.progress==="object"){
+  const savedDaily=st.progress.dailyTrades&&typeof st.progress.dailyTrades==="object"?st.progress.dailyTrades:{};
+  nxProgress={totalTrades:Math.max(0,Number(st.progress.totalTrades)||0),dailyTrades:savedDaily};
+ }
+ nxProgress.totalTrades=Math.max(nxProgress.totalTrades||0,Array.isArray(st.history)?st.history.length:0);
  if(Number.isFinite(st.cash))cash=st.cash;
  if(Number.isFinite(st.realizedPL))realizedPL=st.realizedPL;
  if(st.positions&&typeof st.positions==="object")COINS.forEach(c=>{if(st.positions[c.id])positions[c.id]=st.positions[c.id];});
@@ -2188,10 +2196,22 @@ async function nxLoadLeaderboards(){
 }
 function nxEscape(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
+function nxRegisterMissionTrade(){
+ const now=new Date();
+ const dayKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+ nxProgress.totalTrades=Math.max(Number(nxProgress.totalTrades||0),Array.isArray(history)?history.length:0);
+ nxProgress.totalTrades+=1;
+ nxProgress.dailyTrades=nxProgress.dailyTrades&&typeof nxProgress.dailyTrades==="object"?nxProgress.dailyTrades:{};
+ nxProgress.dailyTrades[dayKey]=Number(nxProgress.dailyTrades[dayKey]||0)+1;
+ const keep=new Set();for(let i=0;i<7;i++){const d=new Date(now);d.setDate(d.getDate()-i);keep.add(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"));}
+ Object.keys(nxProgress.dailyTrades).forEach(key=>{if(!keep.has(key))delete nxProgress.dailyTrades[key];});
+}
 function nxRenderMissions(){
- const totalTrades=Array.isArray(history)?history.length:0;
+ const totalTrades=Math.max(Number(nxProgress.totalTrades||0),Array.isArray(history)?history.length:0);
  const today=new Date();today.setHours(0,0,0,0);
- const dailyTrades=(history||[]).filter(item=>Number(item.timestamp||0)>=today.getTime()).length;
+ const dayKey=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+ const legacyDaily=(history||[]).filter(item=>Number(item.timestamp||0)>=today.getTime()).length;
+ const dailyTrades=Math.max(Number(nxProgress.dailyTrades?.[dayKey]||0),legacyDaily);
  const dailyDone=dailyTrades>=3;
  const achievements=[
   {title:"Erster Trade",description:"Schließe deinen ersten virtuellen Trade ab.",done:totalTrades>=1},
