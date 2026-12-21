@@ -1125,6 +1125,8 @@ let alertPrice = null;
 let alertTriggered = false;
 let drawings = [];
 let currentDrawing = null;
+let candleSequence = 0;
+let chartView = null;
 let mouseDown = false;
 let history = [];
 let journal = [];
@@ -1165,7 +1167,8 @@ function makeCandle(price) {
     high,
     low,
     volume: Math.random() * 100 + 5,
-    time: Date.now()
+    time: Date.now(),
+    sequence: candleSequence++
   };
 }
 
@@ -1275,7 +1278,8 @@ function updateMarkets() {
       high: Math.max(oldPrice, newPrice) * (1 + Math.random() * coin.vol * 0.3),
       low: Math.min(oldPrice, newPrice) * (1 - Math.random() * coin.vol * 0.3),
       volume: Math.random() * 100 + 5,
-      time: Date.now()
+      time: Date.now(),
+      sequence: candleSequence++
     });
 
     if (list.length > MAX_CANDLES) list.shift();
@@ -1341,6 +1345,7 @@ function drawChart() {
 
   const step = chartWidth / visible.length;
   const candleWidth = Math.max(2, Math.min(12, step * 0.65));
+  chartView = { visible, step, y, start };
 
   ctx.strokeStyle = "#1e293b";
   ctx.lineWidth = 1;
@@ -1425,7 +1430,7 @@ function drawChart() {
     });
   }
 
-  drawAnnotations(visible, start, step, y, topPadding, chartHeight);
+  drawAnnotations();
 
   const price = lastPrice[selectedCoin];
   const py = y(price);
@@ -1444,64 +1449,55 @@ function drawChart() {
   ctx.fillText(number(price, 4), width - rightPadding + 5, py + 4);
 }
 
-function drawAnnotations(visible, start, step, y, topPadding, chartHeight) {
-  drawings.forEach(d => {
+function drawingScreenPoint(point) {
+  if (!chartView || !chartView.visible.length) return null;
+  const firstSequence = chartView.visible[0].sequence;
+  return {
+    x: (point.sequence - firstSequence + 0.5) * chartView.step,
+    y: chartView.y(point.price)
+  };
+}
+
+function drawAnnotations() {
+  const renderPath = points => {
+    if (!points || !points.length) return;
+    let started = false;
+    points.forEach(point => {
+      const screen = drawingScreenPoint(point);
+      if (!screen || !Number.isFinite(screen.x) || !Number.isFinite(screen.y)) return;
+      if (!started) { ctx.moveTo(screen.x, screen.y); started = true; }
+      else ctx.lineTo(screen.x, screen.y);
+    });
+  };
+
+  const renderDrawing = d => {
     ctx.strokeStyle = d.color || "#facc15";
     ctx.lineWidth = 2;
     ctx.beginPath();
-
     if (d.type === "horizontal") {
-      ctx.moveTo(0, d.y1);
-      ctx.lineTo(chart.getBoundingClientRect().width, d.y1);
-    } else if (d.type === "freehand" && Array.isArray(d.points)) {
-      d.points.forEach((point, index) => {
-        const px = point.x * chart.getBoundingClientRect().width;
-        const py = point.y * chart.getBoundingClientRect().height;
-        if (index === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      });
+      const py = chartView.y(d.price);
+      ctx.moveTo(0, py);
+      ctx.lineTo(chart.getBoundingClientRect().width, py);
     } else {
-      ctx.moveTo(d.x1, d.y1);
-      ctx.lineTo(d.x2, d.y2);
-    }
-
-    if (d.type === "arrow") {
-      const angle = Math.atan2(d.y2 - d.y1, d.x2 - d.x1);
-      const size = 10;
-
-      ctx.moveTo(d.x2, d.y2);
-      ctx.lineTo(
-        d.x2 - size * Math.cos(angle - Math.PI / 6),
-        d.y2 - size * Math.sin(angle - Math.PI / 6)
-      );
-
-      ctx.moveTo(d.x2, d.y2);
-      ctx.lineTo(
-        d.x2 - size * Math.cos(angle + Math.PI / 6),
-        d.y2 - size * Math.sin(angle + Math.PI / 6)
-      );
-    }
-
-    ctx.stroke();
-  });
-
-  if (currentDrawing) {
-    ctx.strokeStyle = "#facc15";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    if (currentDrawing.type === "freehand" && Array.isArray(currentDrawing.points)) {
-      currentDrawing.points.forEach((point, index) => {
-        const px = point.x * chart.getBoundingClientRect().width;
-        const py = point.y * chart.getBoundingClientRect().height;
-        if (index === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      });
-    } else {
-      ctx.moveTo(currentDrawing.x1, currentDrawing.y1);
-      ctx.lineTo(currentDrawing.x2, currentDrawing.y2);
+      renderPath(d.type === "freehand" ? d.points : [d.start, d.end]);
+      if (d.type === "arrow" && d.start && d.end) {
+        const end = drawingScreenPoint(d.end);
+        const start = drawingScreenPoint(d.start);
+        if (end && start) {
+          const angle = Math.atan2(end.y - start.y, end.x - start.x);
+          const size = 10;
+          ctx.moveTo(end.x, end.y);
+          ctx.lineTo(end.x - size * Math.cos(angle - Math.PI / 6), end.y - size * Math.sin(angle - Math.PI / 6));
+          ctx.moveTo(end.x, end.y);
+          ctx.lineTo(end.x - size * Math.cos(angle + Math.PI / 6), end.y - size * Math.sin(angle + Math.PI / 6));
+        }
+      }
     }
     ctx.stroke();
-  }
+  };
+
+  drawings.forEach(renderDrawing);
+  if (currentDrawing) renderDrawing(currentDrawing);
 }
 
 function showToast(message) {
@@ -1891,10 +1887,17 @@ $("clearDrawings").addEventListener("click", () => {
 
 function canvasPoint(event) {
   const rect = chart.getBoundingClientRect();
-  return {
-    x: event.clientX - rect.left,
-    y: event.clientY - rect.top
-  };
+  return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+}
+
+function chartDataPoint(point) {
+  if (!chartView || !chartView.visible.length) return null;
+  const first = chartView.visible[0];
+  const sequence = first.sequence + (point.x / chartView.step) - 0.5;
+  const y0 = chartView.y(0);
+  const y1 = chartView.y(1);
+  const price = (point.y - y0) / (y1 - y0);
+  return { sequence, price };
 }
 
 chart.addEventListener("pointerdown", event => {
@@ -1912,18 +1915,19 @@ chart.addEventListener("pointerdown", event => {
     return;
   }
 
+  const anchor = chartDataPoint(point);
+  if (!anchor) return;
+
   mouseDown = true;
-  currentDrawing = {
-    type: activeTool,
-    x1: point.x,
-    y1: point.y,
-    x2: point.x,
-    y2: point.y,
-    points: activeTool === "freehand"
-      ? [{ x: point.x / Math.max(1, chart.clientWidth), y: point.y / Math.max(1, chart.clientHeight) }]
-      : undefined,
-    color: "#facc15"
-  };
+  currentDrawing = activeTool === "horizontal"
+    ? { type: activeTool, price: anchor.price, color: "#facc15" }
+    : {
+        type: activeTool,
+        start: anchor,
+        end: anchor,
+        points: activeTool === "freehand" ? [anchor] : undefined,
+        color: "#facc15"
+      };
 
   chart.setPointerCapture(event.pointerId);
 });
@@ -1940,22 +1944,18 @@ chart.addEventListener("pointermove", event => {
   }
 
   if (currentDrawing) {
-    currentDrawing.x2 = point.x;
-    currentDrawing.y2 = point.y;
+    const anchor = chartDataPoint(point);
+    if (!anchor) return;
 
     if (currentDrawing.type === "freehand") {
-      const nextPoint = {
-        x: point.x / Math.max(1, chart.clientWidth),
-        y: point.y / Math.max(1, chart.clientHeight)
-      };
       const points = currentDrawing.points;
       const previous = points[points.length - 1];
       if (!previous || Math.hypot(
-        (nextPoint.x - previous.x) * chart.clientWidth,
-        (nextPoint.y - previous.y) * chart.clientHeight
-      ) >= 1) points.push(nextPoint);
-    } else if (currentDrawing.type === "horizontal") {
-      currentDrawing.y2 = currentDrawing.y1;
+        (anchor.sequence - previous.sequence) * chartView.step,
+        chartView.y(anchor.price) - chartView.y(previous.price)
+      ) >= 1) points.push(anchor);
+    } else if (currentDrawing.type !== "horizontal") {
+      currentDrawing.end = anchor;
     }
 
     drawChart();
