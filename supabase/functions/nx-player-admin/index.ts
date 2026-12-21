@@ -28,6 +28,21 @@ Deno.serve(async (req) => {
       if (error) return reply({ error: error.message }, 500);
       return reply({ banned_count: data?.length ?? 0 });
     }
+    if (body?.action === "ban_player" || body?.action === "unban_player") {
+      const targetId = String(body?.user_id ?? "");
+      if (!targetId || targetId === auth.user.id) return reply({ error: "Invalid target" }, 400);
+      const { data: targetRoles, error: targetRoleErr } = await admin.from("user_roles").select("role").eq("user_id", targetId);
+      if (targetRoleErr) return reply({ error: targetRoleErr.message }, 500);
+      if ((targetRoles ?? []).some((r) => r.role === "admin")) return reply({ error: "Admin accounts are protected" }, 403);
+      const banned = body.action === "ban_player";
+      const { data, error } = await admin.from("player_profiles")
+        .update({ is_banned: banned, updated_at: new Date().toISOString() })
+        .eq("user_id", targetId)
+        .select("user_id");
+      if (error) return reply({ error: error.message }, 500);
+      if (!data?.length) return reply({ error: "Player profile not found" }, 404);
+      return reply({ user_id: targetId, is_banned: banned });
+    }
     if (body?.action === "delete_profile") {
       const targetId = String(body?.user_id ?? "");
       if (!targetId || targetId === auth.user.id) return reply({ error: "Invalid target" }, 400);
