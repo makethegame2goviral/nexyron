@@ -2243,8 +2243,8 @@ async function nxLoadAdminPlayers(){
    '<td><div class="admin-actions">'+
    '<button type="button" data-admin-action="open-player" data-user-id="'+nxEscape(p.user_id)+'" data-user-name="'+name+'" data-user-value="'+Number(p.total_value||0)+'" data-user-time="'+Number(p.total_play_seconds||0)+'" data-user-status="'+(banned?"GESPERRT":"AKTIV")+'" data-user-role="'+(isAdmin?"ADMIN":"SPIELER")+'">Spieler öffnen</button>'+
    '<button type="button" class="'+(banned?"admin-unban":"admin-ban")+'" data-admin-action="'+(banned?"unban":"ban")+'" data-user-id="'+nxEscape(p.user_id)+'">'+(banned?"Entsperren":"Sperren")+'</button>'+
-   '<button type="button" class="admin-money" data-admin-action="cash" data-user-id="'+nxEscape(p.user_id)+'" data-user-name="'+name+'">Cash ändern</button>
-   <button type="button" class="admin-ban" data-admin-action="delete-profile" data-user-id="'+nxEscape(p.user_id)+'" data-user-name="'+name+'">Profil löschen</button>'+
+   '<button type="button" class="admin-money" data-admin-action="cash" data-user-id="'+nxEscape(p.user_id)+'" data-user-name="'+name+'">Cash ändern</button>'+
+   '<button type="button" class="admin-ban" data-admin-action="delete-profile" data-user-id="'+nxEscape(p.user_id)+'" data-user-name="'+name+'">Profil löschen</button>'+
    '<button type="button" data-admin-action="'+(isAdmin?"remove-admin":"make-admin")+'" data-user-id="'+nxEscape(p.user_id)+'" data-user-name="'+name+'">'+(isAdmin?"Admin entziehen":"Admin machen")+'</button>'+
    '</div></td></tr>';
  }).join(""):'<tr><td colspan="5" class="empty">Keine Spieler gefunden.</td></tr>';
