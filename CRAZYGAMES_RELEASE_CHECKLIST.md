@@ -8,6 +8,8 @@
 - CrazyGames guest sessions do not call the Supabase public leaderboard RPC.
 - Added a Missions page with a daily three-trade challenge, XP/levels, and four achievement milestones.
 - Added timestamps to new trade records so daily challenge progress can be counted.
+- Added optional CrazyGames rewarded-video bonuses: +€1,000 virtual cash or 2× positive realized trading profit for 10 minutes; rewards are granted only in `adFinished`, never on `adError`.
+- Rewarded ads use the CrazyGames SDK v3 `requestAd("rewarded", callbacks)` API, pause gameplay while the ad is active, and enforce a 3-minute in-game cooldown.
 
 ## Still required before submission
 1. Test the build in CrazyGames Preview on desktop and mobile, including reload, pause/resume, and API failure cases.
@@ -16,6 +18,11 @@
 4. For Full Launch, implement CrazyGames User authentication end-to-end: obtain the SDK user token, verify its JWT and gameId server-side, map the verified userId to a profile, and sync progress. Never trust a client-supplied userId.
 5. Publish an appropriate privacy policy/terms if the game processes personal data beyond platform SDK events.
 6. Verify QA requirements (readability, PEGI 12, no external ads, responsive layout, immediate gameplay) and submit through the CrazyGames Developer Portal.
+
+## Rewarded ads rollout
+- The reward UI is deliberately feature-gated off by default (`nxRewardAdsEnabled = false`) so Basic Launch does not show rewarded-ad buttons while CrazyGames disables ads.
+- After CrazyGames approves Full Launch and ads are enabled for the game, set `nxRewardAdsEnabled = true` and test both reward paths in the CrazyGames QA tool.
+- If a rewarded video is unfilled, blocked, or errors, no reward is granted; the player can continue without watching an ad.
 
 ## Important
 This is a first implementation pass, not QA certification. The game has not been run inside CrazyGames Preview in this workflow. Mission rewards are virtual XP only; they do not represent money or financial returns.
