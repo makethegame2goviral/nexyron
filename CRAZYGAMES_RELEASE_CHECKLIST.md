@@ -19,3 +19,8 @@
 
 ## Important
 This is a first implementation pass, not QA certification. The game has not been run inside CrazyGames Preview in this workflow. Mission rewards are virtual XP only; they do not represent money or financial returns.
+## CrazyGames name and cloud save
+- The CrazyGames build asks for a display name only once; it is stored together with the guest game state through `window.CrazyGames.SDK.data`.
+- CrazyGames Data Module uses local storage for guests and syncs data to the player's CrazyGames account after sign-in. Cross-device sync requires the player to be signed in to the same CrazyGames account.
+- In the CrazyGames submission flow, enable the **Progress Save / Data Module** option for this game. If it is disabled, SDK data calls can throw `dataModuleDisabled`; the code keeps a local-storage fallback, but that fallback is not cross-device cloud save.
+- The game has not yet been visually tested on a physical iPad in portrait orientation. The portrait layout is implemented with responsive CSS and must be checked in CrazyGames Preview.
