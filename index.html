@@ -1347,7 +1347,7 @@ function drawChart() {
 
   const step = chartWidth / visible.length;
   const candleWidth = Math.max(2, Math.min(12, step * 0.65));
-  chartView = { visible, step, y, start, plotWidth: chartWidth, topPadding, chartHeight };
+  chartView = { visible, data, step, y, start, plotWidth: chartWidth, topPadding, chartHeight };
 
   ctx.strokeStyle = "#1e293b";
   ctx.lineWidth = 1;
@@ -1452,10 +1452,11 @@ function drawChart() {
 }
 
 function drawingScreenPoint(point) {
-  if (!chartView || !chartView.visible.length) return null;
-  const firstSequence = chartView.visible[0].sequence;
+  if (!chartView || !chartView.visible.length || !chartView.data) return null;
+  const dataIndex = chartView.data.findIndex(candle => candle.sequence === point.sequence);
+  if (dataIndex < 0) return null;
   return {
-    x: (point.sequence - firstSequence + 0.5) * chartView.step,
+    x: (dataIndex - chartView.start + 0.5) * chartView.step,
     y: chartView.y(point.price)
   };
 }
@@ -1471,7 +1472,10 @@ function drawAnnotations() {
     let started = false;
     points.forEach(point => {
       const screen = drawingScreenPoint(point);
-      if (!screen || !Number.isFinite(screen.x) || !Number.isFinite(screen.y)) return;
+      if (!screen || !Number.isFinite(screen.x) || !Number.isFinite(screen.y)) {
+        started = false;
+        return;
+      }
       if (!started) { ctx.moveTo(screen.x, screen.y); started = true; }
       else ctx.lineTo(screen.x, screen.y);
     });
@@ -2085,7 +2089,11 @@ function resetSimulator() {
   history = [];
   journal = [];
   drawings = [];
+  drawingsByCoin = {};
+  chartSettingsByCoin = {};
   currentDrawing = null;
+  selectedCoin = "BTC";
+  timeframe = "1m";
   zoom = 1;
   candleOffset = 0;
   alertPrice = null;
@@ -2100,7 +2108,7 @@ function resetSimulator() {
     let price = coin.price;
 
     for (let i = 0; i < MAX_CANDLES; i++) {
-      const candle = makeCandle(price);
+      const candle = makeCandle(price, coin.id);
       candles[coin.id].push(candle);
       price = candle.close;
     }
