@@ -2120,6 +2120,7 @@ function nxSetMode(register){
  nxEl("authPassword").placeholder=register?"Mindestens 8 Zeichen":"Dein Passwort";
  nxAuthMessage("");
 }
+const nxRewardAdsEnabled=false; // erst nach Freischaltung von CrazyGames Full Launch aktivieren
 let nxDoubleMoneyUntil=0;
 let nxRewardAdCooldownUntil=0;
 let nxRewardAdPending=false;
@@ -2282,7 +2283,7 @@ function nxRegisterMissionTrade(){
 function nxRenderAdRewards(){
  const card=nxEl("adRewardsCard");
  if(!card)return;
- card.style.display=nxIsCrazyGames?"block":"none";
+ card.style.display=nxIsCrazyGames&&nxRewardAdsEnabled?"block":"none";
  const boost=nxEl("adBoostStatus");
  if(boost){
   const remaining=Math.max(0,nxDoubleMoneyUntil-Date.now());
@@ -2298,7 +2299,7 @@ function nxRenderAdRewards(){
  }
 }
 function nxRequestRewardAd(kind){
- if(!nxIsCrazyGames||!nxCrazySdkReady||!window.CrazyGames?.SDK?.ad?.requestAd||nxRewardAdPending||Date.now()<nxRewardAdCooldownUntil)return;
+ if(!nxIsCrazyGames||!nxRewardAdsEnabled||!nxCrazySdkReady||!window.CrazyGames?.SDK?.ad?.requestAd||nxRewardAdPending||Date.now()<nxRewardAdCooldownUntil)return;
  nxRewardAdPending=true;
  nxAdWasRunning=!!running;
  nxRenderAdRewards();
