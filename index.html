@@ -2199,8 +2199,7 @@ function nxEscape(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&
 function nxRegisterMissionTrade(){
  const now=new Date();
  const dayKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
- nxProgress.totalTrades=Math.max(Number(nxProgress.totalTrades||0),Array.isArray(history)?history.length:0);
- nxProgress.totalTrades+=1;
+ nxProgress.totalTrades=Math.max(Number(nxProgress.totalTrades||0)+1,Array.isArray(history)?history.length:0);
  nxProgress.dailyTrades=nxProgress.dailyTrades&&typeof nxProgress.dailyTrades==="object"?nxProgress.dailyTrades:{};
  nxProgress.dailyTrades[dayKey]=Number(nxProgress.dailyTrades[dayKey]||0)+1;
  const keep=new Set();for(let i=0;i<7;i++){const d=new Date(now);d.setDate(d.getDate()-i);keep.add(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"));}
