@@ -1452,7 +1452,14 @@ function drawAnnotations(visible, start, step, y, topPadding, chartHeight) {
 
     if (d.type === "horizontal") {
       ctx.moveTo(0, d.y1);
-      ctx.lineTo(chart.width, d.y1);
+      ctx.lineTo(chart.getBoundingClientRect().width, d.y1);
+    } else if (d.type === "freehand" && Array.isArray(d.points)) {
+      d.points.forEach((point, index) => {
+        const px = point.x * chart.getBoundingClientRect().width;
+        const py = point.y * chart.getBoundingClientRect().height;
+        if (index === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
     } else {
       ctx.moveTo(d.x1, d.y1);
       ctx.lineTo(d.x2, d.y2);
@@ -1482,8 +1489,17 @@ function drawAnnotations(visible, start, step, y, topPadding, chartHeight) {
     ctx.strokeStyle = "#facc15";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(currentDrawing.x1, currentDrawing.y1);
-    ctx.lineTo(currentDrawing.x2, currentDrawing.y2);
+    if (currentDrawing.type === "freehand" && Array.isArray(currentDrawing.points)) {
+      currentDrawing.points.forEach((point, index) => {
+        const px = point.x * chart.getBoundingClientRect().width;
+        const py = point.y * chart.getBoundingClientRect().height;
+        if (index === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+    } else {
+      ctx.moveTo(currentDrawing.x1, currentDrawing.y1);
+      ctx.lineTo(currentDrawing.x2, currentDrawing.y2);
+    }
     ctx.stroke();
   }
 }
@@ -1882,12 +1898,13 @@ function canvasPoint(event) {
 }
 
 chart.addEventListener("pointerdown", event => {
-  const point = canvasPoint(event);
-
   if (activeTool === "cursor") {
     mouseDown = true;
     return;
   }
+
+  event.preventDefault();
+  const point = canvasPoint(event);
 
   if (activeTool === "erase") {
     if (drawings.length) drawings.pop();
@@ -1902,6 +1919,9 @@ chart.addEventListener("pointerdown", event => {
     y1: point.y,
     x2: point.x,
     y2: point.y,
+    points: activeTool === "freehand"
+      ? [{ x: point.x / Math.max(1, chart.clientWidth), y: point.y / Math.max(1, chart.clientHeight) }]
+      : undefined,
     color: "#facc15"
   };
 
@@ -1923,7 +1943,18 @@ chart.addEventListener("pointermove", event => {
     currentDrawing.x2 = point.x;
     currentDrawing.y2 = point.y;
 
-    if (currentDrawing.type === "horizontal") {
+    if (currentDrawing.type === "freehand") {
+      const nextPoint = {
+        x: point.x / Math.max(1, chart.clientWidth),
+        y: point.y / Math.max(1, chart.clientHeight)
+      };
+      const points = currentDrawing.points;
+      const previous = points[points.length - 1];
+      if (!previous || Math.hypot(
+        (nextPoint.x - previous.x) * chart.clientWidth,
+        (nextPoint.y - previous.y) * chart.clientHeight
+      ) >= 1) points.push(nextPoint);
+    } else if (currentDrawing.type === "horizontal") {
       currentDrawing.y2 = currentDrawing.y1;
     }
 
